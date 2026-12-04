@@ -282,6 +282,7 @@ const SearchPage: React.FC = () => {
 
   useEffect(() => {
     if (isCoachEvidenceFixture) {
+      if (summonerData === COACH_EVIDENCE_REVIEW_FIXTURE) return;
       setError(null);
       setLoading(false);
       setSummonerData(COACH_EVIDENCE_REVIEW_FIXTURE);
@@ -292,6 +293,14 @@ const SearchPage: React.FC = () => {
     }
 
     if (isSamplePreview) {
+      if (
+        summonerData &&
+        summonerData.gameName === 'pride' &&
+        summonerData.tagLine === 'persi' &&
+        summonerData.region === 'EUW1'
+      ) {
+        return;
+      }
       const sample = buildSampleSummonerData('pride', 'persi', 'EUW1');
       setError(null);
       setLoading(false);
