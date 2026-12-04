@@ -815,40 +815,42 @@ const SearchPage: React.FC = () => {
                 )}
               </AnimatePresence>
 
-              <SummonerInfo
-                summonerData={summonerData}
-                handleRefresh={handleRefresh}
-                loading={loading}
-                refreshing={refreshing}
-                visibleMatches={matches}
-                onPlayerClick={handlePlayerClick}
-                onViewProfile={() => setShowFullProfile(true)}
-                showFullProfile={showFullProfile}
-                selectedChampion={selectedChampion}
-                onSelectChampion={(champ) =>
-                  setSelectedChampion((prev) => (prev === champ ? null : champ))
-                }
-                onSelectMatch={(matchId) => {
-                  setSelectedChampion(null);
-                  setExternalExpandedMatchId(matchId);
-                  document.querySelector('[data-testid="match-history"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }}
-              />
+              <div className="flow-root">
+                <SummonerInfo
+                  summonerData={summonerData}
+                  handleRefresh={handleRefresh}
+                  loading={loading}
+                  refreshing={refreshing}
+                  visibleMatches={matches}
+                  onPlayerClick={handlePlayerClick}
+                  onViewProfile={() => setShowFullProfile(true)}
+                  showFullProfile={showFullProfile}
+                  selectedChampion={selectedChampion}
+                  onSelectChampion={(champ) =>
+                    setSelectedChampion((prev) => (prev === champ ? null : champ))
+                  }
+                  onSelectMatch={(matchId) => {
+                    setSelectedChampion(null);
+                    setExternalExpandedMatchId(matchId);
+                    document.querySelector('[data-testid="match-history"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                />
+                <div className="min-w-0 overflow-hidden">
+                  <MatchHistory 
+                    puuid={summonerData.puuid} 
+                    matches={matches} 
+                    onPlayerClick={handlePlayerClick}
+                    onLoadMore={loadMoreMatches}
+                    hasMore={hasMore}
+                    loadingMore={loadingMore}
+                    region={summonerData.region}
+                    selectedChampionFilter={selectedChampion}
+                    onClearChampionFilter={() => setSelectedChampion(null)}
+                    externalExpandedMatchId={externalExpandedMatchId}
+                  />
+                </div>
+              </div>
             </>
-          )}
-          {summonerData && (
-            <MatchHistory 
-              puuid={summonerData.puuid} 
-              matches={matches} 
-              onPlayerClick={handlePlayerClick}
-              onLoadMore={loadMoreMatches}
-              hasMore={hasMore}
-              loadingMore={loadingMore}
-              region={summonerData.region}
-              selectedChampionFilter={selectedChampion}
-              onClearChampionFilter={() => setSelectedChampion(null)}
-              externalExpandedMatchId={externalExpandedMatchId}
-            />
           )}
         </div>
       </div>

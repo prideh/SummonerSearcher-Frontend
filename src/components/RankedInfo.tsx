@@ -25,6 +25,8 @@ interface RankedInfoProps {
   onSelectChampion?: (championName: string) => void;
   /** Callback when a recent game mini-card is clicked to inspect that match. */
   onSelectMatch?: (matchId: string) => void;
+  /** Layout mode: 'grid' (default) or 'sidebar' (vertical OP.GG left rail). */
+  layout?: 'grid' | 'sidebar';
 }
 
 /**
@@ -38,6 +40,7 @@ const RankedInfo: React.FC<RankedInfoProps> = ({
   selectedChampion,
   onSelectChampion,
   onSelectMatch,
+  layout = 'grid',
 }) => {
   const communityDragonUrl = useDataDragonStore(state => state.communityDragonUrl);
   const CDN_URL = useDataDragonStore(state => state.cdnUrl);
@@ -79,9 +82,9 @@ const RankedInfo: React.FC<RankedInfoProps> = ({
   const winRate = totalGames > 0 ? ((wins / totalGames) * 100).toFixed(1) : 'N/A';
 
   return (
-    <div className="mt-4 space-y-3">
-      {/* Four-Card Kraken Stat Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5">
+    <div className={layout === 'sidebar' ? 'space-y-3.5' : 'mt-4 space-y-3'}>
+      {/* Stat Cards */}
+      <div className={layout === 'sidebar' ? 'grid grid-cols-1 gap-3.5' : 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5'}>
         {/* Card 1: Ranked Solo */}
         <div className="bg-white dark:bg-[#14151a] border border-[#dedee5] dark:border-[#686b82]/25 rounded-xl p-4 flex flex-col justify-between shadow-[0_4px_24px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.22)]">
           <div className="flex items-center justify-between mb-2.5">
@@ -309,7 +312,7 @@ const RankedInfo: React.FC<RankedInfoProps> = ({
       </div>
 
       {/* Consistency Strengths & Weaknesses Strip */}
-      {summonerData && <ConsistencyStats matches={matches} puuid={summonerData.puuid} />}
+      {summonerData && layout !== 'sidebar' && <ConsistencyStats matches={matches} puuid={summonerData.puuid} />}
     </div>
   );
 };

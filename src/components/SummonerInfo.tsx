@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import type { SummonerData } from '../types/summoner';
 import type { MatchDto } from '../types/match';
 import RankedInfo from './RankedInfo';
+import ConsistencyStats from './ConsistencyStats';
 import { useTimeAgo } from '../hooks/useTimeAgo';
 import { useDataDragonStore } from '../store/dataDragonStore';
 import { useAuthStore, isSameStarredProfile } from '../store/authStore';
@@ -160,7 +161,11 @@ interface SummonerInfoProps {
   onSelectChampion?: (championName: string) => void;
   /** Callback when a recent match mini-card is clicked. */
   onSelectMatch?: (matchId: string) => void;
+  /** Right-hand content (e.g. MatchHistory) rendered inside the OP.GG two-column layout. */
+  children?: React.ReactNode;
 }
+
+type ProfileTab = 'overview' | 'champions' | 'matches';
 
 /**
  * Displays the main profile card for a searched summoner.
@@ -182,7 +187,9 @@ const SummonerInfo: React.FC<SummonerInfoProps> = ({
   selectedChampion,
   onSelectChampion,
   onSelectMatch,
+  children,
 }) => {
+  const [activeTab, setActiveTab] = useState<ProfileTab>('overview');
   const [timeAgo, ref] = useTimeAgo(new Date(summonerData.lastUpdated).getTime());
   const CDN_URL = useDataDragonStore(state => state.cdnUrl);
   const starredProfile = useAuthStore(state => state?.starredProfile ?? null);
@@ -1237,20 +1244,156 @@ const SummonerInfo: React.FC<SummonerInfoProps> = ({
         <LiveGameDisplay gameData={liveGameData} onPlayerClick={onPlayerClick} />
       )}
 
-      {summonerData.soloQueueRank ? (
-        <RankedInfo
-          rankedData={summonerData.soloQueueRank}
-          summonerData={summonerData}
-          matches={visibleMatches}
-          selectedChampion={selectedChampion}
-          onSelectChampion={onSelectChampion}
-          onSelectMatch={onSelectMatch}
-        />
-      ) : (
-        <p className="text-center text-[#686b82] dark:text-[#9497a9] mt-4 text-sm">
-          No ranked data available for this summoner.
-        </p>
-      )}
+      {/* OP.GG Profile Navigation Tabs */}
+      <div
+        data-testid="profile-tabs"
+        className="mt-3 flex items-center gap-1 border-b border-[#dedee5] dark:border-[#686b82]/25 px-1"
+      >
+        {(
+          [
+            { id: 'overview', label: 'Overview' },
+            { id: 'champions', label: `Champions (${summonerData.championStats?.length || 0})` },
+            { id: 'matches', label: `Matches (${visibleMatches?.length || 0})` },
+          ] as { id: ProfileTab; label: string }[]
+        ).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setActiveTab(tab.id)}
+            className={`relative px-4 py-2.5 text-xs font-bold uppercase tracking-wider transition-colors ${
+              activeTab === tab.id
+                ? 'text-[#7132f5] dark:text-[#a78bfa]'
+                : 'text-[#686b82] dark:text-[#9497a9] hover:text-[#101114] dark:hover:text-white'
+            }`}
+          >
+            {tab.label}
+            {activeTab === tab.id && (
+              <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#7132f5]" />
+            )}
+          </button>
+        ))}
+      </div>
+
+      {/* OP.GG Two-Column Layout: Floated Left Sidebar + Right Tab Content */}
+      <div className="mt-4">
+        <aside className="lg:float-left lg:w-[310px] lg:mr-5 mb-4 space-y-3.5" aria-label="Player Rank & Telemetry Sidebar">
+          {summonerData.soloQueueRank ? (
+            <RankedInfo
+              rankedData={summonerData.soloQueueRank}
+              summonerData={summonerData}
+              matches={visibleMatches}
+              selectedChampion={selectedChampion}
+              onSelectChampion={(champ) => {
+                onSelectChampion?.(champ);
+              }}
+              onSelectMatch={(matchId) => {
+                setActiveTab('overview');
+                onSelectMatch?.(matchId);
+              }}
+              layout="sidebar"
+            />
+          ) : (
+            <div className="bg-white dark:bg-[#14151a] border border-[#dedee5] dark:border-[#686b82]/25 rounded-xl p-4 text-center text-[#686b82] dark:text-[#9497a9] text-sm">
+              No ranked data available for this summoner.
+            </div>
+          )}
+        </aside>
+
+        <div className="min-w-0 overflow-hidden space-y-4">
+          {activeTab === 'overview' && (
+            <>
+              <ConsistencyStats matches={visibleMatches} puuid={summonerData.puuid} />
+              {children}
+            </>
+          )}
+
+          {activeTab === 'champions' && (
+            <section
+              data-testid="champions-tab-panel"
+              className="bg-white dark:bg-[#14151a] border border-[#dedee5] dark:border-[#686b82]/25 rounded-xl p-4 shadow-[0_4px_24px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.22)] telemetry-nums"
+            >
+              <div className="flex items-center justify-between mb-3">
+                <div>
+                  <h3 className="text-sm font-bold text-[#101114] dark:text-white font-sans">
+                    Season Champion Performance
+                  </h3>
+                  <p className="text-xs text-[#686b82] dark:text-[#9497a9] font-sans">
+                    Click any champion row to filter match history
+                  </p>
+                </div>
+                <span className="text-xs font-bold px-2.5 py-1 rounded-md bg-[#855bfb]/16 text-[#7132f5] dark:text-[#a78bfa]">
+                  {summonerData.championStats?.length || 0} Champions
+                </span>
+              </div>
+
+              <div className="divide-y divide-[#dedee5] dark:divide-[#686b82]/20">
+                {(summonerData.championStats || []).map((champ) => {
+                  const wr = champ.games > 0 ? Math.round((champ.wins / champ.games) * 100) : 0;
+                  const kda = champ.deaths > 0 ? (champ.kills + champ.assists) / champ.deaths : Infinity;
+                  const isSelected = selectedChampion === champ.championName;
+                  return (
+                    <button
+                      key={champ.championName}
+                      type="button"
+                      onClick={() => {
+                        onSelectChampion?.(champ.championName);
+                        setActiveTab('matches');
+                      }}
+                      className={`w-full py-3 px-3 flex items-center justify-between gap-4 text-left transition-colors rounded-lg ${
+                        isSelected
+                          ? 'bg-[#7132f5]/16'
+                          : 'hover:bg-[#f6f6fa] dark:hover:bg-[#101114]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <img
+                          src={`${CDN_URL}/img/champion/${getCorrectChampionName(champ.championName)}.png`}
+                          alt={champ.championName}
+                          className="w-10 h-10 rounded-xl border border-[#dedee5] dark:border-[#686b82]/30 shrink-0 object-cover"
+                        />
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold text-[#101114] dark:text-white font-sans truncate">
+                            {champ.championName}
+                          </div>
+                          <div className="text-xs text-[#686b82] dark:text-[#9497a9]">
+                            {champ.games} Games · {champ.wins}W {champ.losses}L
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-6 shrink-0">
+                        <div className="text-right">
+                          <div className="text-xs font-bold text-[#101114] dark:text-white">
+                            {kda === Infinity ? 'Perfect' : `${kda.toFixed(2)} KDA`}
+                          </div>
+                          <div className="text-[11px] text-[#686b82] dark:text-[#9497a9]">
+                            {(champ.kills / Math.max(1, champ.games)).toFixed(1)} /{' '}
+                            {(champ.deaths / Math.max(1, champ.games)).toFixed(1)} /{' '}
+                            {(champ.assists / Math.max(1, champ.games)).toFixed(1)}
+                          </div>
+                        </div>
+                        <div className="w-24">
+                          <div className="flex justify-between text-xs font-bold mb-1">
+                            <span className={wr >= 55 ? 'text-[#149e61] dark:text-[#34d399]' : 'text-[#9497a9]'}>
+                              {wr}%
+                            </span>
+                            <span className="text-[10px] text-[#686b82]">WR</span>
+                          </div>
+                          <div className="w-full h-1.5 bg-rose-500/25 rounded-full overflow-hidden">
+                            <div className="h-full bg-[#149e61]" style={{ width: `${wr}%` }} />
+                          </div>
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {activeTab === 'matches' && children}
+        </div>
+      </div>
 
       <AiAnalysisModal 
         isOpen={showAiModal}
