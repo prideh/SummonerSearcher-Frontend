@@ -10,6 +10,7 @@ interface LoginResponse {
   twoFactorRequired: boolean;
   tempToken: string;
   recentSearches: string[];
+  displayName?: string | null;
 }
 
 /**

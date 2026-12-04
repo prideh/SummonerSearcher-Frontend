@@ -93,18 +93,18 @@ const CustomTooltip = ({ active, payload }: { active?: boolean; payload?: Array<
     const data = payload[0].payload;
     const isSearched = data.playerInfo.isSearchedPlayer;
     return (
-      <div className="bg-gray-900 border border-gray-700 rounded-lg p-3 text-sm shadow-xl flex items-center space-x-3">
+      <div className="bg-kraken-surface border border-kraken-border rounded-xl p-3 text-sm shadow-[var(--kraken-shadow-elevated)] flex items-center space-x-3">
         <img 
           src={useDataDragonStore.getState().cdnUrl + `/img/champion/${getCorrectChampionName(data.playerInfo.champion)}.png`} 
           alt={data.playerInfo.champion} 
-          className="w-10 h-10 rounded shrink-0" 
+          className="w-10 h-10 rounded-lg border border-kraken-border shrink-0" 
         />
         <div>
-          <p className={`font-bold ${isSearched ? 'text-cyan-400' : 'text-gray-200'}`}>
-            {data.playerInfo.name}<span className="text-gray-500 font-normal">#{data.playerInfo.tag}</span>
+          <p className={`font-bold ${isSearched ? 'text-kraken-purple-text' : 'text-kraken-text'}`}>
+            {data.playerInfo.name}<span className="text-kraken-muted font-normal">#{data.playerInfo.tag}</span>
           </p>
-          <p className="text-gray-300 mt-0.5">
-            Value: <span className="font-semibold text-white">{data.value.toLocaleString()}</span>
+          <p className="text-kraken-secondary mt-0.5">
+            Value: <span className="font-semibold text-kraken-text">{data.value.toLocaleString()}</span>
           </p>
         </div>
       </div>
@@ -148,21 +148,21 @@ const StatGraph: React.FC<StatGraphProps> = ({ participants, puuid, onPlayerClic
   };
 
   return (
-    <div className="w-full h-[400px] sm:h-[450px] mt-4">
+    <div className="w-full h-[380px] sm:h-[440px] mt-4">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
           layout="vertical"
           data={chartData}
-          margin={{ top: 5, right: 30, left: 140, bottom: 5 }}
+          margin={{ top: 5, right: 24, left: 130, bottom: 5 }}
           barSize={24}
         >
-          <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#374151" />
+          <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="rgba(104, 107, 130, 0.2)" />
           <XAxis 
             type="number" 
-            stroke="#6b7280" 
+            stroke="#686b82" 
             tickFormatter={(val) => formatNumber(val)}
-            tick={{ fill: '#9ca3af', fontSize: 12 }}
-            axisLine={{ stroke: '#4b5563' }}
+            tick={{ fill: '#9497a9', fontSize: 12 }}
+            axisLine={{ stroke: 'rgba(104, 107, 130, 0.35)' }}
             tickLine={false}
           />
           <YAxis 
@@ -172,18 +172,17 @@ const StatGraph: React.FC<StatGraphProps> = ({ participants, puuid, onPlayerClic
             tickLine={false}
             tick={<CustomYAxisTick />}
           />
-          <Tooltip content={<CustomTooltip />} cursor={{ fill: '#374151', opacity: 0.2 }} />
+          <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(113, 50, 245, 0.12)' }} />
           <Bar 
             dataKey="value" 
-            radius={[0, 4, 4, 0]} 
+            radius={[0, 6, 6, 0]} 
             onClick={onBarClick}
             cursor="pointer"
           >
             {chartData.map((entry, index) => {
-              // Same colors as original implementation
               const isBlueTeam = entry.teamId === 100;
-              const isBlueFilled = isBlueTeam ? '#3b82f6' : '#ef4444'; // Solid colors work better for Recharts cells
-              const fill = entry.playerInfo.isSearchedPlayer ? (isBlueTeam ? '#60a5fa' : '#f87171') : isBlueFilled;
+              const baseFill = isBlueTeam ? '#7132f5' : '#e11d48';
+              const fill = entry.playerInfo.isSearchedPlayer ? (isBlueTeam ? '#a78bfa' : '#fb7185') : baseFill;
               return <Cell key={`cell-${index}`} fill={fill} className="transition-all hover:opacity-80" />;
             })}
           </Bar>
@@ -224,7 +223,7 @@ const GraphsTab: React.FC<GraphsTabProps> = ({ match, puuid, onPlayerClick }) =>
     <div className="p-4 space-y-4 telemetry-nums">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2.5">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-100 mr-2">
+          <h3 className="text-sm font-extrabold uppercase tracking-wider text-kraken-text mr-2">
             {
               selectedGraph === 'damage' ? 'Damage to Champions' :
               selectedGraph === 'damageTaken' ? 'Damage Taken' :
@@ -246,16 +245,16 @@ const GraphsTab: React.FC<GraphsTabProps> = ({ match, puuid, onPlayerClick }) =>
               'Total CS'
             }
           </h3>
-          <div className="hidden md:inline-flex items-center gap-1 rounded-lg bg-slate-100 dark:bg-[#090d16] p-0.5 border border-slate-200 dark:border-slate-800">
+          <div className="hidden md:inline-flex items-center gap-1 rounded-xl bg-kraken-elevated p-0.5 border border-kraken-border">
             {quickMetrics.map((m) => (
               <button
                 key={m.id}
                 type="button"
                 onClick={() => setSelectedGraph(m.id)}
-                className={`px-2 py-0.5 rounded text-[11px] font-bold transition-colors ${
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${
                   selectedGraph === m.id
-                    ? 'bg-sky-600 text-white dark:bg-cyan-400 dark:text-slate-950'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    ? 'bg-kraken-purple text-white shadow-xs'
+                    : 'text-kraken-muted hover:text-kraken-text'
                 }`}
               >
                 {m.label}

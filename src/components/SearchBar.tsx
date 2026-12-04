@@ -98,9 +98,9 @@ const SearchBar: React.FC<SearchBarProps> = ({
 
   return (
     <div className="w-full max-w-2xl relative z-20">
-      {/* Crisp Esports Telemetry Search Container */}
+      {/* Kraken Pill Search Container */}
       <div 
-        className="flex flex-col sm:flex-row items-stretch bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-lg shadow-xs transition-all duration-200 focus-within:ring-2 focus-within:ring-sky-500/40 dark:focus-within:ring-cyan-400/40 focus-within:border-sky-500 dark:focus-within:border-cyan-400"
+        className="flex flex-col sm:flex-row items-stretch bg-white dark:bg-[#14151a] border border-[#dedee5] dark:border-[#686b82]/35 rounded-2xl sm:rounded-full shadow-[0_4px_24px_rgba(0,0,0,0.22)] transition-all duration-200 focus-within:ring-2 focus-within:ring-[#7132f5]/35 focus-within:border-[#7132f5] p-1"
       >
         
         {/* Input Section */}
@@ -109,6 +109,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
           onMouseEnter={handleMouseEnter} 
           onMouseLeave={handleMouseLeave}
         >
+          <Search className="h-4 w-4 ml-4 text-[#686b82] dark:text-[#9497a9] shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -122,14 +123,20 @@ const SearchBar: React.FC<SearchBarProps> = ({
             onBlur={() => {
               setShowRecent(false);
             }}
-            onKeyDown={handleKeyDown}
-            className="w-full h-full bg-transparent border-none pl-4 pr-16 py-3.5 text-base font-medium text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:ring-0 focus:outline-none rounded-l-lg"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                setShowRecent(false);
+                inputRef.current?.blur();
+              }
+              handleKeyDown(e);
+            }}
+            className="w-full h-full bg-transparent border-none pl-3 pr-4 py-2.5 text-sm sm:text-base font-medium text-[#101114] dark:text-white placeholder-[#9497a9] dark:placeholder-[#686b82] focus:ring-0 focus:outline-none rounded-full"
           />
           <button
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent('open-command-palette'))}
             title="Open Command Palette (⌘K)"
-            className="hidden sm:inline-flex items-center px-1.5 py-0.5 mr-3 rounded bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-400 dark:text-slate-400 hover:text-sky-600 dark:hover:text-cyan-400 transition-colors telemetry-nums shrink-0"
+            className="hidden sm:inline-flex items-center px-2 py-0.5 mr-2 rounded-md bg-[#f6f6fa] dark:bg-[#1a1c24] border border-[#dedee5] dark:border-[#686b82]/30 text-[11px] font-bold text-[#686b82] dark:text-[#9497a9] hover:text-[#7132f5] dark:hover:text-[#a78bfa] transition-colors telemetry-nums shrink-0"
           >
             ⌘K
           </button>
@@ -137,27 +144,27 @@ const SearchBar: React.FC<SearchBarProps> = ({
           {/* Dropdown Container */}
           {showRecent && (suggestions.length > 0 || searchInput.length >= 2 || filteredRecentSearches.length > 0) && (
             <div 
-              className="absolute top-full left-0 w-full min-w-[300px] mt-1.5 bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-lg shadow-xl overflow-hidden z-50 animate-fade-in-down"
+              className="absolute top-full left-0 w-full min-w-[300px] mt-2.5 bg-white dark:bg-[#14151a] border border-[#dedee5] dark:border-[#686b82]/30 rounded-2xl shadow-2xl overflow-hidden z-50 animate-fade-in-down"
               onMouseDown={(e) => e.preventDefault()} // Prevent focus loss when clicking dropdown
             >
               
               {/* Recent Searches Section - Always shows when there are matching local searches */}
               {filteredRecentSearches.length > 0 && (
                 <>
-                  <div className="flex justify-between items-center px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80">
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">Recent Searches</span>
+                  <div className="flex justify-between items-center px-4 py-2.5 border-b border-[#dedee5] dark:border-[#686b82]/20 bg-[#f6f6fa] dark:bg-[#101114]">
+                    <span className="text-[11px] text-[#686b82] dark:text-[#9497a9] font-bold uppercase tracking-wider">Recent Searches</span>
                     <button 
                       onClick={handleClearRecentSearches} 
-                      className="text-xs font-semibold text-sky-600 dark:text-cyan-400 hover:text-sky-500 dark:hover:text-cyan-300 transition-colors focus:outline-none"
+                      className="text-xs font-semibold text-[#7132f5] dark:text-[#a78bfa] hover:text-[#5b1ecf] transition-colors focus:outline-none"
                     >
                       Clear History
                     </button>
                   </div>
-                  <ul className="divide-y divide-slate-100 dark:divide-slate-800/60">
+                  <ul className="divide-y divide-[#dedee5]/60 dark:divide-[#686b82]/15">
                     {filteredRecentSearches.map((search, index) => (
                       <li
                         key={`recent-${index}`}
-                        className="px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-sky-50/80 dark:hover:bg-slate-800/70 cursor-pointer transition-colors flex items-center justify-between group"
+                        className="px-4 py-2.5 text-sm text-[#101114] dark:text-[#f4f5f8] hover:bg-[#855bfb]/10 cursor-pointer transition-colors flex items-center justify-between group"
                         onClick={() => {
                           setSearchInput(search.query);
                           const [name, tag] = search.query.split('#');
@@ -167,12 +174,12 @@ const SearchBar: React.FC<SearchBarProps> = ({
                         }}
                       >
                         <div className="flex items-center gap-3">
-                          <div className="w-7 h-7 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-400 dark:text-slate-500 group-hover:border-sky-300 dark:group-hover:border-cyan-500/40 group-hover:text-sky-600 dark:group-hover:text-cyan-400 transition-colors">
+                          <div className="w-7 h-7 rounded-lg bg-[#f6f6fa] dark:bg-[#1a1c24] border border-[#dedee5] dark:border-[#686b82]/30 flex items-center justify-center text-[#686b82] dark:text-[#9497a9] group-hover:border-[#7132f5]/50 group-hover:text-[#7132f5] dark:group-hover:text-[#a78bfa] transition-colors">
                             <Search className="h-3.5 w-3.5" />
                           </div>
                           <span className="font-semibold">{search.query}</span>
                         </div>
-                        <span className="px-2 py-0.5 text-[10px] font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded uppercase tracking-wider telemetry-nums">
+                        <span className="px-2 py-0.5 text-[10px] font-bold text-[#686b82] dark:text-[#9497a9] bg-[#f6f6fa] dark:bg-[#1a1c24] border border-[#dedee5] dark:border-[#686b82]/30 rounded-md uppercase tracking-wider telemetry-nums">
                           {search.server.replace(/[0-9]/g, '')}
                         </span>
                       </li>
@@ -184,20 +191,20 @@ const SearchBar: React.FC<SearchBarProps> = ({
               {/* Autocomplete Section - Shows below if user is typing at least 2 characters */}
               {searchInput.length >= 2 && (
                 <>
-                  <div className="flex justify-between items-center px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80">
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">Players</span>
-                    {isSearchingAutocomplete && <span className="text-xs text-sky-600 dark:text-cyan-400 font-semibold animate-pulse">Searching...</span>}
+                  <div className="flex justify-between items-center px-4 py-2.5 border-b border-[#dedee5] dark:border-[#686b82]/20 bg-[#f6f6fa] dark:bg-[#101114]">
+                    <span className="text-[11px] text-[#686b82] dark:text-[#9497a9] font-bold uppercase tracking-wider">Players</span>
+                    {isSearchingAutocomplete && <span className="text-xs text-[#7132f5] dark:text-[#a78bfa] font-semibold animate-pulse">Searching...</span>}
                   </div>
-                  <ul className="divide-y divide-slate-100 dark:divide-slate-800/60">
+                  <ul className="divide-y divide-[#dedee5]/60 dark:divide-[#686b82]/15">
                     {suggestions.length === 0 && !isSearchingAutocomplete ? (
-                      <li className="px-4 py-4 text-sm text-slate-500 dark:text-slate-400 text-center">
+                      <li className="px-4 py-4 text-sm text-[#686b82] dark:text-[#9497a9] text-center">
                         No players found. Press enter to search Riot directly.
                       </li>
                     ) : (
                       suggestions.map((player) => (
                         <li
                           key={`auto-${player.puuid}`}
-                          className="px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-sky-50/80 dark:hover:bg-slate-800/70 cursor-pointer transition-colors flex items-center justify-between group"
+                          className="px-4 py-2.5 text-sm text-[#101114] dark:text-[#f4f5f8] hover:bg-[#855bfb]/10 cursor-pointer transition-colors flex items-center justify-between group"
                           onClick={() => {
                             setSearchInput(`${player.gameName}#${player.tagLine}`);
                             setRegion(player.region);
@@ -209,22 +216,22 @@ const SearchBar: React.FC<SearchBarProps> = ({
                             <img 
                               src={`https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/profile-icons/${player.profileIconId}.jpg`}
                               alt="Profile"
-                              className="w-9 h-9 rounded-md border border-slate-200 dark:border-slate-700 object-cover"
+                              className="w-9 h-9 rounded-lg border border-[#dedee5] dark:border-[#686b82]/30 object-cover"
                               onError={(e) => {
                                 // Fallback icon if communitydragon fails
                                 (e.target as HTMLImageElement).src = 'https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/profile-icons/29.jpg';
                               }}
                             />
                             <div className="flex flex-col">
-                              <span className="font-bold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-cyan-400 transition-colors">
+                              <span className="font-bold text-[#101114] dark:text-white group-hover:text-[#7132f5] dark:group-hover:text-[#a78bfa] transition-colors">
                                 {player.gameName}
                               </span>
-                              <span className="text-xs text-slate-500 dark:text-slate-400 telemetry-nums">
+                              <span className="text-xs text-[#686b82] dark:text-[#9497a9] telemetry-nums">
                                 #{player.tagLine} • Lvl {player.summonerLevel}
                               </span>
                             </div>
                           </div>
-                          <span className="px-2 py-0.5 text-[10px] font-bold text-white bg-sky-600 dark:bg-cyan-600 rounded uppercase tracking-wider hidden sm:block">
+                          <span className="px-2 py-0.5 text-[10px] font-bold text-white bg-[#7132f5] rounded-md uppercase tracking-wider hidden sm:block">
                             {player.region.replace(/[0-9]/g, '')}
                           </span>
                         </li>
@@ -238,21 +245,21 @@ const SearchBar: React.FC<SearchBarProps> = ({
         </div>
 
         {/* Divider */}
-        <div className="h-px sm:h-auto sm:w-px bg-slate-200 dark:bg-slate-700" />
+        <div className="h-px sm:h-auto sm:w-px bg-[#dedee5] dark:bg-[#686b82]/25 my-1 sm:my-2" />
 
         {/* Region Selector */}
-        <div className="relative min-w-[96px]">
+        <div className="relative min-w-[88px]">
           <select 
             value={region} 
             onChange={(e) => setRegion(e.target.value)} 
             aria-label="Select Region" 
-            className="w-full h-full appearance-none bg-slate-50/70 dark:bg-slate-800/50 border-none py-3.5 pl-4 pr-9 text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200 focus:ring-0 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-center sm:text-left"
+            className="w-full h-full appearance-none bg-transparent border-none py-2.5 pl-4 pr-8 text-xs font-bold uppercase tracking-wider text-[#101114] dark:text-[#f4f5f8] focus:ring-0 cursor-pointer hover:text-[#7132f5] dark:hover:text-[#a78bfa] transition-colors text-center sm:text-left"
           >
-            <option value="EUW1" className="bg-white dark:bg-slate-900">EUW</option>
-            <option value="NA1" className="bg-white dark:bg-slate-900">NA</option>
-            <option value="KR" className="bg-white dark:bg-slate-900">KR</option>
+            <option value="EUW1" className="bg-white dark:bg-[#14151a]">EUW</option>
+            <option value="NA1" className="bg-white dark:bg-[#14151a]">NA</option>
+            <option value="KR" className="bg-white dark:bg-[#14151a]">KR</option>
           </select>
-          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 dark:text-slate-400">
+          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-[#686b82] dark:text-[#9497a9]">
             <svg className="fill-current h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
           </div>
         </div>
@@ -261,7 +268,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
         <button 
           onClick={handleSearchClick} 
           disabled={loading} 
-          className="bg-sky-600 hover:bg-sky-500 dark:bg-cyan-500 dark:hover:bg-cyan-400 text-white dark:text-slate-950 font-extrabold text-sm uppercase tracking-wider py-3.5 px-6 sm:rounded-r-[7px] disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2 group"
+          className="bg-[#7132f5] hover:bg-[#5b1ecf] text-white font-semibold text-sm py-2.5 px-6 rounded-xl sm:rounded-full disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2 group shadow-xs"
         >
           {loading ? (
             <>

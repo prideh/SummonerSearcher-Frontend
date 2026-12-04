@@ -35,12 +35,12 @@ class ErrorBoundary extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-gray-100 dark:bg-gray-950 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl shadow-2xl p-8 max-w-md w-full text-center space-y-6">
-            <div className="w-20 h-20 bg-red-100 dark:bg-red-900/20 rounded-full flex items-center justify-center mx-auto">
+        <div className="min-h-screen bg-kraken-bg flex items-center justify-center p-4">
+          <div className="kraken-card p-8 max-w-md w-full text-center space-y-6">
+            <div className="w-16 h-16 bg-rose-500/15 border border-rose-500/30 rounded-2xl flex items-center justify-center mx-auto">
               <svg 
                 xmlns="http://www.w3.org/2000/svg" 
-                className="h-10 w-10 text-red-600 dark:text-red-400" 
+                className="h-8 w-8 text-rose-500" 
                 fill="none" 
                 viewBox="0 0 24 24" 
                 stroke="currentColor"
@@ -51,13 +51,13 @@ class ErrorBoundary extends Component<Props, State> {
             </div>
             
             <div className="space-y-2">
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Something went wrong</h1>
-              <p className="text-gray-500 dark:text-gray-400">
+              <h1 className="text-2xl font-bold text-kraken-text">Something went wrong</h1>
+              <p className="text-sm text-kraken-muted">
                 We encountered an unexpected error. Please try reloading the page.
               </p>
               {import.meta.env.DEV && this.state.error && (
-                <div className="mt-4 p-3 bg-red-50 dark:bg-red-950/30 rounded text-left overflow-auto max-h-32">
-                   <p className="text-xs font-mono text-red-700 dark:text-red-300 break-all">
+                <div className="mt-4 p-3 bg-rose-500/10 border border-rose-500/25 rounded-lg text-left overflow-auto max-h-32">
+                   <p className="text-xs font-mono text-rose-400 break-all">
                      {this.state.error.toString()}
                    </p>
                 </div>
@@ -66,7 +66,7 @@ class ErrorBoundary extends Component<Props, State> {
 
             <button
               onClick={this.handleReload}
-              className="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-3 px-6 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
+              className="w-full kraken-btn-primary py-3 px-6 focus:outline-none focus:ring-2 focus:ring-kraken-purple"
             >
               Reload Page
             </button>

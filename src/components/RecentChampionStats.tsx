@@ -10,48 +10,44 @@ import type { ChampionStats, OverallStats } from '../types/summoner';
 interface RecentChampionStatsProps {
   championStats: ChampionStats[];
   overallStats: OverallStats | null;
-}
-
-/**
-import React from 'react';
-import { getCorrectChampionName } from '../utils/championNameHelper';
-import { useDataDragonStore } from '../store/dataDragonStore';
-import type { ChampionStats, OverallStats } from '../types/summoner';
-
-/**
- * Props for the RecentChampionStats component.
- */
-interface RecentChampionStatsProps {
-  championStats: ChampionStats[];
-  overallStats: OverallStats | null;
+  selectedChampion?: string | null;
+  onSelectChampion?: (championName: string) => void;
 }
 
 /**
  * Displays aggregated statistics for a summoner's most played champions
  * and overall performance metrics like win rate, KDA, and CS/min.
  */
-const RecentChampionStats: React.FC<RecentChampionStatsProps> = ({ championStats, overallStats }) => {
+const RecentChampionStats: React.FC<RecentChampionStatsProps> = ({
+  championStats,
+  overallStats,
+  selectedChampion,
+  onSelectChampion,
+}) => {
   const CDN_URL = useDataDragonStore(state => state.cdnUrl);
 
   if (!overallStats || (championStats.length === 0 && overallStats.wins + overallStats.losses === 0)) {
-    return <p className="text-sm text-slate-500 dark:text-slate-500 mt-4">Not enough recent games to show champion stats.</p>;
+    return <p className="text-sm text-[#686b82] dark:text-[#9497a9] mt-4">Not enough recent games to show champion stats.</p>;
   }
 
   return (
     <div className="text-center md:text-left telemetry-nums">
       <div className="flex justify-between items-center mb-2">
-        <h3 className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Last {overallStats.wins + overallStats.losses} Games</h3>
+        <h3 className="text-[11px] font-bold text-[#686b82] dark:text-[#9497a9] uppercase tracking-wider">
+          Recent Form · {overallStats.wins + overallStats.losses}G
+        </h3>
         <div className="text-xs text-right">
-          <span className={`font-extrabold ${getWinRateColorClass(Number(overallStats.winRate))}`}>
+          <span className={`font-bold ${getWinRateColorClass(Number(overallStats.winRate))}`}>
             {overallStats.wins}W {overallStats.losses}L ({Number(overallStats.winRate).toFixed(0)}%)
           </span>
         </div>
       </div>
-      <div className="flex space-x-2 justify-center md:justify-start mb-3">
+      <div className="flex space-x-1.5 justify-center md:justify-start mb-2.5">
         {championStats.slice(0, 5).map(stat => {
           const winRate = stat.games > 0 ? ((stat.wins / stat.games) * 100).toFixed(0) : 0;
           const kda = stat.deaths > 0 ? ((stat.kills + stat.assists) / stat.deaths) : Infinity;
           const avgKda = `${(stat.kills / stat.games).toFixed(1)} / ${(stat.deaths / stat.games).toFixed(1)} / ${(stat.assists / stat.games).toFixed(1)}`;
+          const isSelected = selectedChampion === stat.championName;
 
           // Tooltip content with detailed stats for each champion.
           const tooltipContent = `
@@ -65,15 +61,26 @@ const RecentChampionStats: React.FC<RecentChampionStatsProps> = ({ championStats
           `;
 
           return (
-            <img 
-              loading="lazy"
+            <button
               key={stat.championName}
-              src={`${CDN_URL}/img/champion/${getCorrectChampionName(stat.championName)}.png`} 
-              alt={stat.championName} 
-              className="w-11 h-11 rounded-md border border-slate-300 dark:border-slate-700 transition-transform hover:scale-105 hover:border-sky-500 dark:hover:border-cyan-400"
-              data-tooltip-id="item-tooltip"
-              data-tooltip-content={tooltipContent}
-            />
+              type="button"
+              onClick={() => onSelectChampion?.(stat.championName)}
+              title={`Filter matches by ${stat.championName}`}
+              className={`rounded-lg p-0.5 transition-all focus:outline-none ${
+                isSelected
+                  ? 'ring-2 ring-[#7132f5] bg-[#7132f5]/20'
+                  : 'hover:scale-105'
+              }`}
+            >
+              <img 
+                loading="lazy"
+                src={`${CDN_URL}/img/champion/${getCorrectChampionName(stat.championName)}.png`} 
+                alt={stat.championName} 
+                className="w-10 h-10 rounded-md border border-[#dedee5] dark:border-[#686b82]/35 hover:border-[#7132f5] object-cover"
+                data-tooltip-id="item-tooltip"
+                data-tooltip-content={tooltipContent}
+              />
+            </button>
           );
         })}
       </div>
@@ -158,7 +165,7 @@ const RecentChampionStats: React.FC<RecentChampionStatsProps> = ({ championStats
                   : `Average lane-only CS @ 10:00 across ${laneCs10.matchCount} laner ${laneCs10.matchCount === 1 ? 'game' : 'games'}: ${Number(laneCs10.avgActual).toFixed(1)} last-hit`;
                 return (
                   <div
-                    className="flex items-center justify-end space-x-1"
+                    className="flex items-center justify-end space-x-1 whitespace-nowrap text-[11px]"
                     data-testid="avg-lane-cs-10"
                     title={tooltipText}
                     data-tooltip-id="item-tooltip"
@@ -166,11 +173,11 @@ const RecentChampionStats: React.FC<RecentChampionStatsProps> = ({ championStats
                   >
                     <span>Avg CS@10 ({laneCs10.matchCount}G):</span>
                     <div className="flex items-center space-x-1">
-                      <span className="font-semibold text-sky-600 dark:text-cyan-400">
+                      <span className="font-semibold text-[#7132f5] dark:text-[#a78bfa]">
                         {Number(laneCs10.avgActual).toFixed(1)}
                       </span>
                       {showTarget && (
-                        <span className="text-[10px] text-slate-400 dark:text-slate-500">
+                        <span className="text-[10px] text-[#686b82] dark:text-[#9497a9]">
                           / {laneCs10.avgTarget} target
                         </span>
                       )}

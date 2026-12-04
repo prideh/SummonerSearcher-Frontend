@@ -70,14 +70,16 @@ const VerifyEmailPage: React.FC = () => {
   }, [searchParams, navigate]); // `navigate` is used in setTimeout, so it should be in dependencies.
 
   return (
-    <div className="flex items-center justify-center h-screen">
-      <div className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-md w-full max-w-md text-center">
-        {status === 'verifying' && <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Verifying your email...</h2>}
-        {status === 'success' && <h2 className="text-2xl font-bold text-green-500">Success!</h2>}
-        {status === 'error' && <h2 className="text-2xl font-bold text-red-500">Verification Failed</h2>}
-        <p className="text-gray-700 dark:text-gray-300 mt-4">{message}</p>
+    <div className="flex items-center justify-center min-h-screen bg-kraken-bg text-kraken-text p-4">
+      <div className="kraken-card p-8 w-full max-w-md text-center space-y-4">
+        {status === 'verifying' && <h2 className="text-2xl font-bold text-kraken-text">Verifying your email...</h2>}
+        {status === 'success' && <h2 className="text-2xl font-bold text-kraken-green">Success!</h2>}
+        {status === 'error' && <h2 className="text-2xl font-bold text-rose-400">Verification Failed</h2>}
+        <p className="text-sm text-kraken-muted">{message}</p>
         {status !== 'verifying' && (
-          <Link to="/login" className="mt-6 inline-block bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Go to Login</Link>
+          <Link to="/login" className="mt-2 inline-flex items-center justify-center kraken-btn-primary py-2.5 px-6 text-sm">
+            Go to Login
+          </Link>
         )}
       </div>
     </div>

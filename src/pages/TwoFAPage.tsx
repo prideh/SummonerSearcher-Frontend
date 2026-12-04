@@ -136,24 +136,30 @@ const TwoFAPage = () => {
   };
 
   return (
-    <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8 min-h-screen flex flex-col items-center">
-      <h2 className="text-3xl font-bold mb-6 text-center">Two-Factor Authentication</h2>
+    <div className="flex-1 w-full bg-kraken-bg text-kraken-text px-4 sm:px-6 lg:px-8 py-8 flex flex-col items-center overflow-y-auto">
+      <h2 className="text-2xl sm:text-3xl font-bold mb-6 text-center text-kraken-text tracking-tight">Two-Factor Authentication</h2>
 
-      {error && <p className="text-red-500 text-center">{error}</p>}
+      {error && (
+        <div className="mb-4 px-4 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-400 text-xs sm:text-sm font-medium w-full max-w-md text-center">
+          {error}
+        </div>
+      )}
 
       {successMessage && (
-        <div className="bg-green-800 bg-opacity-50 border border-green-600 text-green-300 px-6 py-4 rounded-lg text-center w-full max-w-md">
-          <h3 className="font-bold text-xl mb-2">Success!</h3>
-          <p>{successMessage}</p>
+        <div className="kraken-card border-kraken-green/40 bg-kraken-green/10 px-6 py-5 text-center w-full max-w-md space-y-1.5">
+          <h3 className="font-bold text-lg text-kraken-green">Success!</h3>
+          <p className="text-xs sm:text-sm text-kraken-text">{successMessage}</p>
         </div>
       )}
 
       {!successMessage && (
         is2faEnabled ? (
-          <div className="bg-white dark:bg-gray-900 p-6 md:p-8 rounded-lg shadow-lg text-center w-full max-w-md">
-            <p className="text-lg text-green-400 mb-4">2FA is currently enabled.</p>
-            <p className="text-gray-600 dark:text-gray-400 mb-6">To disable it, please enter a code from your authenticator app.</p>
-            <form onSubmit={handleDisable2FA} className="flex flex-col items-center">
+          <div className="kraken-card p-6 md:p-8 text-center w-full max-w-md space-y-4">
+            <div className="inline-flex px-3 py-1 rounded-md bg-kraken-green/15 border border-kraken-green/35 text-xs font-bold uppercase tracking-wider text-kraken-green">
+              2FA Enabled
+            </div>
+            <p className="text-xs sm:text-sm text-kraken-muted">To disable it, please enter a 6-digit code from your authenticator app.</p>
+            <form onSubmit={handleDisable2FA} className="flex flex-col items-center gap-4">
               <input
                 type="tel"
                 inputMode="numeric"
@@ -165,13 +171,14 @@ const TwoFAPage = () => {
                 }}
                 placeholder="6-digit code"
                 maxLength={6}
-                className="p-2 border border-gray-300 dark:border-gray-700 rounded-md bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-300 text-center text-2xl tracking-widest w-full max-w-[12rem] focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="kraken-input p-2.5 text-center text-2xl tracking-widest w-full max-w-[12rem] telemetry-nums"
                 required
               />
               <button
                 type="submit"
                 disabled={isDisabling || code.length !== 6}
-                className="mt-4 bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 disabled:bg-red-400 disabled:cursor-not-allowed">
+                className="bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 px-6 rounded-xl text-xs uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
                 {isDisabling ? 'Disabling...' : 'Disable 2FA'}
               </button>
             </form>
@@ -179,29 +186,29 @@ const TwoFAPage = () => {
         ) : (
           <>
             {!qrCode && !loading && (
-              <div className="text-center">
-                <p className="mb-4 text-gray-600 dark:text-gray-300">Click the button below to start the 2FA setup process.</p>
-                <button onClick={handleEnable2FA} className="bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-2 px-4 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-500 disabled:bg-cyan-400 disabled:cursor-not-allowed">
+              <div className="kraken-card p-6 text-center w-full max-w-md space-y-4">
+                <p className="text-sm text-kraken-muted">Click the button below to start the 2FA setup process.</p>
+                <button onClick={handleEnable2FA} className="kraken-btn-primary py-2.5 px-6 text-sm disabled:opacity-50 disabled:cursor-not-allowed">
                   Enable 2FA
                 </button>
               </div>
             )}
 
-            {loading && <p className="text-lg">Generating your QR code...</p>}
+            {loading && <p className="text-sm text-kraken-muted animate-pulse">Generating your QR code...</p>}
 
             {qrCode && !loading && (
-              <div className="bg-white dark:bg-gray-900 p-6 md:p-8 rounded-lg shadow-lg text-center w-full max-w-md">
+              <div className="kraken-card p-6 md:p-8 text-center w-full max-w-md">
                 {/* Mobile View: Text Secret */}
                 <div className="md:hidden">
-                  <p className="mb-4 text-gray-600 dark:text-gray-300">
+                  <p className="mb-4 text-xs text-kraken-muted">
                     Open your authenticator app and enter the setup key below.
                   </p>
-                  <div className="bg-gray-100 dark:bg-gray-800 p-3 rounded-lg flex items-center justify-between space-x-4">
-                    <span className="text-lg font-mono text-gray-200 break-all text-left">{twoFaSecret}</span>
+                  <div className="kraken-card-elevated p-3 flex items-center justify-between gap-3">
+                    <span className="text-sm font-mono text-kraken-text break-all text-left">{twoFaSecret}</span>
                     <button
                       onClick={handleCopySecret}
                       type="button"
-                      className={`text-sm font-semibold py-2 px-3 rounded-md shrink-0 transition-colors ${copied ? 'bg-green-600 text-white' : 'bg-cyan-600 hover:bg-cyan-700 text-white'}`}
+                      className={`text-xs font-bold py-2 px-3 rounded-lg shrink-0 transition-colors ${copied ? 'bg-kraken-green text-white' : 'kraken-btn-primary'}`}
                     >
                       {copied ? 'Copied!' : 'Copy'}
                     </button>
@@ -210,16 +217,16 @@ const TwoFAPage = () => {
 
                 {/* Desktop View: QR Code */}
                 <div className="hidden md:block">
-                  <p className="mb-4 text-gray-600 dark:text-gray-300">
+                  <p className="mb-4 text-xs text-kraken-muted">
                     Scan the QR code below with your authenticator app (like Google Authenticator, Authy, or 1Password).
                   </p>
-                  <img src={qrCode} alt="2FA QR Code" className="mx-auto border-4 border-white rounded-lg" />
+                  <img src={qrCode} alt="2FA QR Code" className="mx-auto border-4 border-white rounded-xl" />
                 </div>
 
-                <p className="mt-6 text-gray-500 dark:text-gray-400 text-sm mb-4">
+                <p className="mt-6 text-kraken-muted text-xs mb-4">
                   After scanning, enter the 6-digit code from your app to verify.
                 </p>
-                <form onSubmit={handleVerifyCode} className="flex flex-col items-center">
+                <form onSubmit={handleVerifyCode} className="flex flex-col items-center gap-4">
                   <input
                     type="tel"
                     inputMode="numeric"
@@ -231,9 +238,9 @@ const TwoFAPage = () => {
                     }}
                     placeholder="6-digit code"
                     maxLength={6}
-                    className="p-2 border border-gray-300 dark:border-gray-700 rounded-md bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-300 text-center text-2xl tracking-widest w-full max-w-[12rem] focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                    className="kraken-input p-2.5 text-center text-2xl tracking-widest w-full max-w-[12rem] telemetry-nums"
                   />
-                  <button type="submit" disabled={isVerifying} className="mt-4 bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 disabled:bg-green-400 disabled:cursor-not-allowed">
+                  <button type="submit" disabled={isVerifying} className="bg-kraken-green hover:opacity-90 text-white font-bold py-2.5 px-6 rounded-xl text-xs uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed transition-opacity">
                     {isVerifying ? 'Verifying...' : 'Verify & Enable'}
                   </button>
                 </form>

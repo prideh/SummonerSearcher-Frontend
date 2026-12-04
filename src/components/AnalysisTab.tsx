@@ -96,27 +96,27 @@ const AnalysisTab: React.FC<AnalysisTabProps> = ({ match, puuid }) => {
           return (
             <li
               key={key}
-              className={`flex justify-between items-start sm:items-center gap-2 min-w-0 px-2.5 py-1.5 rounded transition-colors ${
+              className={`flex justify-between items-start sm:items-center gap-2 min-w-0 px-2.5 py-1.5 rounded-lg transition-colors ${
                 isWinner
-                  ? 'bg-emerald-500/12 dark:bg-emerald-500/15 border-l-2 border-l-emerald-500'
-                  : 'bg-white/60 dark:bg-slate-900/40 border border-slate-200/60 dark:border-slate-800/60'
+                  ? 'bg-kraken-green/15 border-l-2 border-l-kraken-green'
+                  : 'bg-kraken-elevated/60 border border-kraken-border'
               }`}
             >
-              <span className={`min-w-0 break-words font-medium ${isWinner ? 'text-emerald-700 dark:text-emerald-400 font-semibold' : 'text-slate-600 dark:text-slate-400'}`}>
+              <span className={`min-w-0 break-words font-medium ${isWinner ? 'text-kraken-green font-semibold' : 'text-kraken-muted'}`}>
                 {camelCaseToTitleCase(key)}:
               </span>
               {laneCsComparison && laneCsComparison.target !== null ? (
                 <span
-                  className={`font-bold pl-2 min-w-0 text-right ${isWinner ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`}
+                  className={`font-bold pl-2 min-w-0 text-right ${isWinner ? 'text-kraken-text' : 'text-kraken-muted'}`}
                   title={`Lane-only CS @ 10:00: ${laneCsComparison.actual} last-hit vs ${laneCsComparison.target} target (${laneCsComparison.targetLabel})`}
                 >
                   {laneCsComparison.actual} / {laneCsComparison.target}{' '}
-                  <span className="font-normal text-slate-400 dark:text-slate-500">
+                  <span className="font-normal text-kraken-muted">
                     ({laneCsComparison.targetLabel})
                   </span>
                 </span>
               ) : typeof playerValue === 'number' ? (
-                <span className={`font-bold pl-2 shrink-0 text-right ${isWinner ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`}>
+                <span className={`font-bold pl-2 shrink-0 text-right ${isWinner ? 'text-kraken-text' : 'text-kraken-muted'}`}>
                     {isTime ? formatDuration(playerValue) : isPercentage ? formatPercentage(playerValue) : formatNumber(playerValue)}
                 </span>
               ) : playerValue !== undefined ? (

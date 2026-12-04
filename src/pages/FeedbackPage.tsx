@@ -43,110 +43,134 @@ const FeedbackPage: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 h-full w-full text-gray-800 dark:text-gray-200 bg-gray-100 dark:bg-gray-950 px-4 py-8 overflow-y-auto">
-      <div className="max-w-3xl mx-auto space-y-8">
-        <div className="text-center space-y-2">
-          <h1 className="text-4xl font-bold text-gray-800 dark:text-gray-100 tracking-wider">
+    <div className="flex-1 h-full w-full text-kraken-text bg-kraken-bg px-4 py-8 overflow-y-auto">
+      <div className="max-w-5xl mx-auto space-y-6">
+        <div className="space-y-1">
+          <h1 className="text-2xl sm:text-3xl font-bold text-kraken-text tracking-tight">
             We Value Your Feedback
           </h1>
-          <p className="text-lg text-gray-500 dark:text-gray-400">
-            Help us improve SummonerSearcher. Found a bug? Have a feature request? Let us know!
+          <p className="text-xs sm:text-sm text-kraken-muted">
+            Help us improve Summoner Searcher. Report a bug, suggest a stat, or request a feature.
           </p>
         </div>
 
-        <div className="bg-white/80 dark:bg-[#0f172a]/80 backdrop-blur-xl border border-gray-200 dark:border-blue-900/30 rounded-2xl p-6 md:p-10 shadow-xl dark:shadow-black/50 relative overflow-hidden">
-           {/* Decorative background elements */}
-          <div className="absolute -top-24 -right-24 w-48 h-48 bg-cyan-500/10 dark:bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
-          <div className="absolute -bottom-24 -left-24 w-48 h-48 bg-blue-500/10 dark:bg-blue-500/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+          {/* Main Feedback Card */}
+          <div className="lg:col-span-2 kraken-card p-5 sm:p-7 relative overflow-hidden">
+            {successMsg && (
+              <div className="mb-5 p-3.5 bg-kraken-green/15 border border-kraken-green/40 text-kraken-green rounded-xl font-medium text-xs sm:text-sm">
+                {successMsg}
+              </div>
+            )}
+            {errorMsg && (
+              <div className="mb-5 p-3.5 bg-rose-500/15 border border-rose-500/40 text-rose-400 rounded-xl font-medium text-xs sm:text-sm">
+                {errorMsg}
+              </div>
+            )}
 
-          {/* Feedback Messages */}
-          {successMsg && (
-            <div className="relative z-10 mb-6 p-4 bg-green-100 dark:bg-green-900/40 border border-green-400 dark:border-green-500/50 text-green-700 dark:text-green-300 rounded-xl font-medium text-sm">
-              {successMsg}
-            </div>
-          )}
-          {errorMsg && (
-            <div className="relative z-10 mb-6 p-4 bg-red-100 dark:bg-red-900/40 border border-red-400 dark:border-red-500/50 text-red-700 dark:text-red-300 rounded-xl font-medium text-sm">
-              {errorMsg}
-            </div>
-          )}
-          
-          <form onSubmit={handleSubmit} className="relative z-10 space-y-6">
-            
-            {/* Feedback Type Selection */}
-            <div className="space-y-2">
-              <label htmlFor="feedback-type" className="block text-sm font-semibold text-gray-700 dark:text-gray-300">
-                What kind of feedback do you have?
-              </label>
-              <div className="relative">
+            <form onSubmit={handleSubmit} className="space-y-5">
+              {/* Clickable Category Cards */}
+              <div className="space-y-2">
+                <label htmlFor="feedback-type" className="block text-xs font-bold uppercase tracking-wider text-kraken-muted">
+                  Feedback Category
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { id: 'general', label: 'General' },
+                    { id: 'bug', label: 'Bug Report' },
+                    { id: 'feature', label: 'Feature' },
+                  ].map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setType(cat.id)}
+                      className={`py-2 px-2.5 rounded-xl border text-xs font-bold transition-colors ${
+                        type === cat.id
+                          ? 'bg-kraken-purple-subtle border-kraken-purple text-kraken-purple-text'
+                          : 'bg-kraken-elevated border-kraken-border text-kraken-muted hover:text-kraken-text'
+                      }`}
+                    >
+                      {cat.label}
+                    </button>
+                  ))}
+                </div>
                 <select
                   id="feedback-type"
                   value={type}
                   onChange={(e) => setType(e.target.value)}
-                  className="block w-full appearance-none bg-gray-50 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white py-3 px-4 rounded-xl leading-tight focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500 transition-colors cursor-pointer"
+                  className="sr-only"
                 >
                   <option value="general">General Feedback</option>
                   <option value="bug">Bug Report</option>
                   <option value="feature">Feature Request</option>
                 </select>
-                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500 dark:text-gray-400">
-                  <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                    <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                  </svg>
+              </div>
+
+              {/* Feedback Content */}
+              <div className="space-y-2">
+                <div className="flex justify-between items-end">
+                  <label htmlFor="feedback-content" className="block text-xs font-bold uppercase tracking-wider text-kraken-muted">
+                    Your Thoughts
+                  </label>
+                  <span className={`text-xs telemetry-nums ${content.length > maxContentLength * 0.9 ? 'text-kraken-amber' : 'text-kraken-muted'}`}>
+                    {content.length} / {maxContentLength}
+                  </span>
                 </div>
+                <textarea
+                  id="feedback-content"
+                  value={content}
+                  onChange={(e) => setContent(e.target.value)}
+                  maxLength={maxContentLength}
+                  rows={6}
+                  placeholder="Tell us what's on your mind... The more details, the better!"
+                  className="kraken-input block w-full py-3 px-4 text-sm resize-none"
+                  required
+                />
               </div>
-            </div>
 
-            {/* Feedback Content */}
-            <div className="space-y-2">
-              <div className="flex justify-between items-end">
-                <label htmlFor="feedback-content" className="block text-sm font-semibold text-gray-700 dark:text-gray-300">
-                  Your Thoughts
-                </label>
-                <span className={`text-xs ${content.length > maxContentLength * 0.9 ? 'text-orange-500' : 'text-gray-500 dark:text-gray-400'}`}>
-                  {content.length} / {maxContentLength}
-                </span>
+              <div className="pt-1">
+                <button
+                  type="submit"
+                  disabled={isSubmitting || !content.trim()}
+                  className="w-full flex justify-center items-center py-3 px-4 kraken-btn-primary text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <svg className="animate-spin -ml-1 mr-2.5 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      </svg>
+                      Submitting...
+                    </>
+                  ) : (
+                    'Submit Feedback'
+                  )}
+                </button>
               </div>
-              <textarea
-                id="feedback-content"
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                maxLength={maxContentLength}
-                rows={6}
-                placeholder="Tell us what's on your mind... The more details, the better!"
-                className="block w-full bg-gray-50 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white py-3 px-4 rounded-xl leading-tight focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500 transition-colors resize-none"
-                required
-              />
-            </div>
+            </form>
+          </div>
 
-            {/* Submit Button */}
-            <div className="pt-2">
-              <button
-                type="submit"
-                disabled={isSubmitting || !content.trim()}
-                className="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-xl shadow-sm md:shadow-md text-sm md:text-base font-bold text-white bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all active:scale-[0.98]"
-              >
-                {isSubmitting ? (
-                  <>
-                    <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    Submitting...
-                  </>
-                ) : (
-                  'Submit Feedback'
-                )}
-              </button>
-            </div>
-            
-            <div className="text-center">
-              <p className="text-xs text-gray-500 dark:text-gray-400 italic mt-4">
-                Please do not include any sensitive personal information.
+          {/* Side Telemetry / Guidelines Cards */}
+          <div className="space-y-3">
+            <div className="kraken-card p-4 space-y-1.5">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-kraken-purple-text">Bug Reports</div>
+              <p className="text-xs text-kraken-muted leading-relaxed">
+                Include the Riot ID, region, and match ID if something looked off in a scoreboard or timeline.
               </p>
             </div>
-
-          </form>
+            <div className="kraken-card p-4 space-y-1.5">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-kraken-green">Feature Requests</div>
+              <p className="text-xs text-kraken-muted leading-relaxed">
+                Let us know which champion stats, lane metrics, or AI Coach tools you want next.
+              </p>
+            </div>
+            <div className="kraken-card p-4 space-y-1.5">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-kraken-amber">Privacy Note</div>
+              <p className="text-xs text-kraken-muted leading-relaxed">
+                Please do not include passwords, tokens, or sensitive personal information.
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </div>

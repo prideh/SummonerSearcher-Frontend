@@ -74,16 +74,16 @@ export const PlaystyleRadar: React.FC<PlaystyleRadarProps> = ({ matches, puuid }
   return (
     <div className="flex flex-col justify-between h-full telemetry-nums" data-testid="playstyle-radar">
       <div className="flex items-center justify-between mb-1">
-        <h3 className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-          5-Axis Telemetry Radar
+        <h3 className="text-[11px] font-bold text-[#686b82] dark:text-[#9497a9] uppercase tracking-wider">
+          Playstyle Radar
         </h3>
-        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/10 dark:bg-cyan-500/15 text-sky-700 dark:text-cyan-300 border border-sky-500/20 dark:border-cyan-500/30">
+        <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#855bfb]/16 text-[#7132f5] dark:text-[#a78bfa] border border-[#5741d8]/30">
           vs Tier Avg
         </span>
       </div>
 
       <div className="flex items-center justify-center my-0.5">
-        <svg className="w-40 h-40 overflow-visible" viewBox="0 0 180 180" aria-label="5-Axis Playstyle Radar">
+        <svg className="w-36 h-36 overflow-visible" viewBox="0 0 180 180" aria-label="5-Axis Playstyle Radar">
           {[33, 66, 100].map((lvl) => {
             const pts = [0, 1, 2, 3, 4].map((i) => polarToXY(i, lvl).join(',')).join(' ');
             return (
@@ -92,7 +92,7 @@ export const PlaystyleRadar: React.FC<PlaystyleRadarProps> = ({ matches, puuid }
                 points={pts}
                 fill="none"
                 stroke="currentColor"
-                className="text-slate-200 dark:text-slate-800"
+                className="text-[#dedee5] dark:text-[#686b82]/30"
                 strokeWidth="1"
               />
             );
@@ -108,7 +108,7 @@ export const PlaystyleRadar: React.FC<PlaystyleRadarProps> = ({ matches, puuid }
                   x2={x}
                   y2={y}
                   stroke="currentColor"
-                  className="text-slate-200 dark:text-slate-800"
+                  className="text-[#dedee5] dark:text-[#686b82]/30"
                   strokeWidth="1"
                 />
                 <text
@@ -116,7 +116,7 @@ export const PlaystyleRadar: React.FC<PlaystyleRadarProps> = ({ matches, puuid }
                   y={ly}
                   textAnchor="middle"
                   dominantBaseline="middle"
-                  className="fill-slate-500 dark:fill-slate-400 text-[9px] font-extrabold"
+                  className="fill-[#686b82] dark:fill-[#9497a9] text-[9px] font-bold"
                 >
                   {lbl}
                 </text>
@@ -125,34 +125,34 @@ export const PlaystyleRadar: React.FC<PlaystyleRadarProps> = ({ matches, puuid }
           })}
           <polygon
             points={basePoints}
-            fill="#64748b"
-            fillOpacity="0.12"
-            stroke="#64748b"
+            fill="#686b82"
+            fillOpacity="0.14"
+            stroke="#686b82"
             strokeWidth="1.2"
             strokeDasharray="3 2"
           />
           <polygon
             points={userPoints}
-            fill="#22d3ee"
-            fillOpacity="0.22"
-            stroke="#22d3ee"
+            fill="#7132f5"
+            fillOpacity="0.24"
+            stroke="#7132f5"
             strokeWidth="2"
           />
           {scores.map((v, i) => {
             const [x, y] = polarToXY(i, v);
-            return <circle key={i} cx={x} cy={y} r="3" fill="#22d3ee" stroke="#090d16" strokeWidth="1.2" />;
+            return <circle key={i} cx={x} cy={y} r="3.2" fill="#a78bfa" stroke="#101114" strokeWidth="1.2" />;
           })}
         </svg>
       </div>
 
-      <div className="grid grid-cols-5 gap-1 pt-1.5 border-t border-slate-200 dark:border-slate-800 text-center">
+      <div className="grid grid-cols-5 gap-1 pt-1.5 border-t border-[#dedee5] dark:border-[#686b82]/20 text-center">
         {AXES.map((lbl, idx) => (
           <div
             key={lbl}
-            className="py-1 rounded bg-white/80 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800"
+            className="py-1 rounded-md bg-[#f6f6fa] dark:bg-[#101114] border border-[#dedee5] dark:border-[#686b82]/20"
           >
-            <div className="text-[9px] font-bold text-slate-400 dark:text-slate-500">{lbl}</div>
-            <div className="text-xs font-extrabold text-sky-600 dark:text-cyan-400">{scores[idx]}</div>
+            <div className="text-[9px] font-bold text-[#686b82] dark:text-[#9497a9]">{lbl}</div>
+            <div className="text-xs font-bold text-[#7132f5] dark:text-[#a78bfa]">{scores[idx]}</div>
           </div>
         ))}
       </div>

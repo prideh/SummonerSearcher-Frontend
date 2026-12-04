@@ -46,18 +46,18 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ match, puuid, onPlayerClick
   const matchId = match.metadata?.matchId ?? '';
 
   return (
-    <div id={id} className="w-full max-w-full min-w-0 col-span-full bg-white dark:bg-[#0d1322] rounded-b-lg text-slate-800 dark:text-slate-200 border-t border-slate-200 dark:border-slate-800 overflow-hidden telemetry-nums">
+    <div id={id} className="w-full max-w-full min-w-0 col-span-full bg-kraken-surface rounded-b-xl text-kraken-text border-t border-kraken-border overflow-hidden telemetry-nums">
       {/* Tab bar */}
-      <div className="w-full min-w-0 bg-slate-100/90 dark:bg-[#090d16] border-b border-slate-200 dark:border-slate-800 px-1.5 sm:px-3 py-1.5">
+      <div className="w-full min-w-0 bg-kraken-elevated border-b border-kraken-border px-1.5 sm:px-3 py-1.5">
         <div className="flex w-full min-w-0 gap-1 sm:gap-1.5">
           {(['scoreboard', 'graphs', 'runes', 'analysis', 'details'] as ActiveTab[]).map(tab => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`flex-auto sm:flex-1 min-w-0 text-center py-1.5 px-1 sm:px-2 text-[10px] sm:text-xs font-extrabold uppercase tracking-tight sm:tracking-wider whitespace-nowrap rounded transition-colors ${
+              className={`flex-auto sm:flex-1 min-w-0 text-center py-1.5 px-1 sm:px-2 text-[10px] sm:text-xs font-bold uppercase tracking-tight sm:tracking-wider whitespace-nowrap rounded-lg transition-colors ${
                 activeTab === tab
-                  ? 'bg-sky-600 text-white dark:bg-cyan-400 dark:text-slate-950 shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-800/70'
+                  ? 'bg-kraken-purple text-white shadow-xs'
+                  : 'text-kraken-muted hover:text-kraken-text hover:bg-kraken-hover'
               }`}
             >
               {tab.charAt(0).toUpperCase() + tab.slice(1)}
@@ -65,7 +65,7 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ match, puuid, onPlayerClick
           ))}
         </div>
       </div>
-      <Suspense fallback={<div className="p-4"><Skeleton className="w-full h-48 rounded-md bg-slate-200/60 dark:bg-slate-800/60" /></div>}>
+      <Suspense fallback={<div className="p-4"><Skeleton className="w-full h-48 rounded-xl" /></div>}>
         {activeTab === 'scoreboard' && <ScoreboardTab match={match} puuid={puuid} onPlayerClick={onPlayerClick} />}
         {activeTab === 'graphs' && <GraphsTab match={match} puuid={puuid} onPlayerClick={onPlayerClick} />}
         {activeTab === 'runes' && <RunesTab match={match} puuid={puuid} onPlayerClick={onPlayerClick} />}
@@ -81,7 +81,7 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ match, puuid, onPlayerClick
           />
         )}
         {activeTab === 'details' && !playerParticipant && (
-          <div className="p-6 text-center text-slate-500 dark:text-slate-400">Player data not available for this match.</div>
+          <div className="p-6 text-center text-kraken-muted">Player data not available for this match.</div>
         )}
       </Suspense>
     </div>

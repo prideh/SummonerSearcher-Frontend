@@ -289,7 +289,7 @@ describe('SearchPage', () => {
     });
   });
 
-  it('stays as default Summoner Search landing page when no star is in cache', () => {
+  it('stays as default Find a player landing page when no star is in cache', () => {
     mockStoreState.starredProfile = null;
     mockStoreState.lastSearchedSummoner = null;
 
@@ -301,9 +301,76 @@ describe('SearchPage', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByRole('heading', { name: 'Summoner Search' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Find a player' })).toBeInTheDocument();
     expect(screen.queryByTestId('starred-landing-badge')).not.toBeInTheDocument();
     expect(screen.getByText(/Don't know who to search for/i)).toBeInTheDocument();
     expect(riotApi.getSummonerByName).not.toHaveBeenCalled();
+  });
+
+  it('shows "Welcome back, <email prefix>" when logged in with no displayName set', async () => {
+    mockStoreState.isLoggedIn = true;
+    mockStoreState.username = 'mahdi@example.com';
+    mockStoreState.displayName = null;
+    mockStoreState.starredProfile = {
+      gameName: 'Lagily',
+      tagLine: 'lol',
+      region: 'EUW1',
+    };
+
+    const mockSummonerData = {
+      puuid: 'lagily-puuid',
+      gameName: 'Lagily',
+      tagLine: 'lol',
+      region: 'EUW1',
+      recentMatches: [],
+      lastUpdated: new Date().toISOString(),
+    };
+    (riotApi.getSummonerByName as any).mockResolvedValue(mockSummonerData);
+
+    render(
+      <MemoryRouter initialEntries={['/search']}>
+        <Routes>
+          <Route path="/search" element={<SearchPage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('heading', { name: 'Welcome back, mahdi' })).toBeInTheDocument();
+    expect(screen.getByTestId('starred-landing-badge')).toHaveTextContent('Starred Profile · Lagily#lol (EUW)');
+
+    await waitFor(() => {
+      expect(riotApi.getSummonerByName).toHaveBeenCalledWith('EUW1', 'Lagily', 'lol', expect.anything());
+    });
+  });
+
+  it('shows "Welcome back, <displayName>" when logged in with a displayName set', async () => {
+    mockStoreState.isLoggedIn = true;
+    mockStoreState.username = 'mahdi@example.com';
+    mockStoreState.displayName = 'Mahdi';
+    mockStoreState.starredProfile = {
+      gameName: 'Lagily',
+      tagLine: 'lol',
+      region: 'EUW1',
+    };
+
+    (riotApi.getSummonerByName as any).mockResolvedValue({
+      puuid: 'lagily-puuid',
+      gameName: 'Lagily',
+      tagLine: 'lol',
+      region: 'EUW1',
+      recentMatches: [],
+      lastUpdated: new Date().toISOString(),
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/search']}>
+        <Routes>
+          <Route path="/search" element={<SearchPage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('heading', { name: 'Welcome back, Mahdi' })).toBeInTheDocument();
+    expect(screen.getByTestId('starred-landing-badge')).toHaveTextContent('Starred Profile · Lagily#lol (EUW)');
   });
 });

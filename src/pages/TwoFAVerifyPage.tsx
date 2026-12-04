@@ -44,7 +44,7 @@ const TwoFAVerifyPage: React.FC = () => {
       const data = await verify2FALogin(tempToken, code);
       if (data && data.jwt) {
         // On successful verification, complete the login process
-        login(data.jwt, email, data.twoFactorEnabled, data.darkmodePreference ?? true);
+        login(data.jwt, email, data.twoFactorEnabled, data.darkmodePreference ?? true, data.displayName ?? null);
       }
     } catch (err) {
       if (axios.isAxiosError(err)) {
@@ -58,28 +58,30 @@ const TwoFAVerifyPage: React.FC = () => {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-950">
-      <form onSubmit={handleSubmit} className="bg-white dark:bg-gray-900 p-6 rounded-lg shadow-md w-full max-w-sm">
-        <h2 className="text-2xl font-bold mb-4 text-gray-800 dark:text-gray-100">Two-Factor Authentication</h2>
-        <p className="text-gray-600 dark:text-gray-400 mb-4">Enter the 6-digit code from your authenticator app.</p>
-        {error && <p className="text-red-500 text-xs italic mb-4">{error}</p>}
-        <div className="mb-4">
-          <label htmlFor="2fa-code" className="block text-gray-600 dark:text-gray-400 text-sm font-bold mb-2">Verification Code</label>
+    <div className="flex items-center justify-center min-h-screen bg-kraken-bg p-4">
+      <form onSubmit={handleSubmit} className="kraken-card p-6 sm:p-7 w-full max-w-sm">
+        <h2 className="text-xl font-bold mb-1.5 text-kraken-text tracking-tight">Two-Factor Authentication</h2>
+        <p className="text-xs text-kraken-muted mb-5">Enter the 6-digit code from your authenticator app.</p>
+        {error && (
+          <div className="mb-4 px-3 py-2 rounded-lg bg-rose-500/15 border border-rose-500/35 text-rose-400 text-xs font-medium">
+            {error}
+          </div>
+        )}
+        <div className="mb-5">
+          <label htmlFor="2fa-code" className="block text-kraken-muted text-xs font-bold uppercase tracking-wider mb-1.5">Verification Code</label>
           <input
             type="tel"
             id="2fa-code"
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/[^0-9]/g, ''))}
             maxLength={6}
-            className="shadow appearance-none border border-gray-300 dark:border-gray-700 rounded w-full py-2 px-3 bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-300 leading-tight focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 text-center text-2xl tracking-widest"
+            className="kraken-input w-full py-2.5 px-3 text-center text-2xl tracking-widest telemetry-nums"
             required
           />
         </div>
-        <div className="flex items-center justify-center">
-          <button type="submit" disabled={isSubmitting} className="bg-cyan-600 hover:bg-cyan-700 disabled:bg-cyan-400/50 disabled:cursor-not-allowed text-white font-bold py-2 px-4 rounded focus:shadow-outline">
-            {isSubmitting ? 'Verifying...' : 'Verify'}
-          </button>
-        </div>
+        <button type="submit" disabled={isSubmitting} className="w-full kraken-btn-primary py-2.5 px-4 text-sm disabled:opacity-50 disabled:cursor-not-allowed">
+          {isSubmitting ? 'Verifying...' : 'Verify'}
+        </button>
       </form>
     </div>
   );

@@ -90,3 +90,57 @@ export const updateDarkModePreference = async (enabled: boolean) => {
   const response = await apiClient.post('/user/settings/darkmode', { enabled });
   return response.data;
 };
+
+export interface ServerStarredProfile {
+  gameName: string;
+  tagLine: string;
+  region: string;
+}
+
+interface StarredProfileApiResponse {
+  starredProfile: ServerStarredProfile | null;
+}
+
+/**
+ * Fetches the starred League profile for the logged-in user.
+ */
+export const getStarredProfile = async (signal?: AbortSignal): Promise<ServerStarredProfile | null> => {
+  const response = await apiClient.get<StarredProfileApiResponse>('/user/starred-profile', { signal });
+  return response.data?.starredProfile ?? null;
+};
+
+/**
+ * Sets or clears the starred League profile for the logged-in user.
+ */
+export const updateStarredProfile = async (
+  profile: ServerStarredProfile | null
+): Promise<ServerStarredProfile | null> => {
+  const payload = profile
+    ? { gameName: profile.gameName, tagLine: profile.tagLine, region: profile.region }
+    : { gameName: null, tagLine: null, region: null };
+  const response = await apiClient.put<StarredProfileApiResponse>('/user/starred-profile', payload);
+  return response.data?.starredProfile ?? null;
+};
+
+interface DisplayNameApiResponse {
+  displayName: string | null;
+}
+
+/**
+ * Fetches the optional display name for the logged-in user.
+ */
+export const getDisplayName = async (signal?: AbortSignal): Promise<string | null> => {
+  const response = await apiClient.get<DisplayNameApiResponse>('/user/display-name', { signal });
+  return response.data?.displayName ?? null;
+};
+
+/**
+ * Sets or clears the optional display name for the logged-in user.
+ */
+export const updateDisplayName = async (displayName: string | null): Promise<string | null> => {
+  const trimmed = displayName?.trim() || null;
+  const response = await apiClient.put<DisplayNameApiResponse>('/user/display-name', {
+    displayName: trimmed,
+  });
+  return response.data?.displayName ?? null;
+};

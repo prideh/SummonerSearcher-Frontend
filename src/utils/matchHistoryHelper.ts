@@ -35,19 +35,19 @@ export const formatDuration = (seconds: number | undefined) => {
 export const getMatchOutcomeStyles = (win: boolean | undefined, gameEndedInEarlySurrender: boolean | undefined) => {
   if (gameEndedInEarlySurrender) {
     return {
-      container: 'bg-slate-100/90 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 border-l-4 border-l-slate-400 dark:border-l-slate-500',
-      text: 'text-slate-600 dark:text-slate-400',
+      container: 'bg-[#f6f6fa] dark:bg-[#14151a] border border-[#dedee5] dark:border-[#686b82]/25 border-l-4 border-l-[#686b82]',
+      text: 'text-[#686b82] dark:text-[#9497a9]',
       label: 'Remake',
     };
   }
   return win
     ? {
-        container: 'bg-emerald-50/75 dark:bg-emerald-950/20 border border-slate-200 dark:border-slate-800 border-l-4 border-l-emerald-500',
-        text: 'text-emerald-700 dark:text-emerald-400',
+        container: 'bg-emerald-50/60 dark:bg-[#14151a] border border-[#dedee5] dark:border-[#686b82]/25 border-l-4 border-l-[#149e61]',
+        text: 'text-[#026b3f] dark:text-[#34d399]',
         label: 'Victory',
       }
     : {
-        container: 'bg-rose-50/75 dark:bg-rose-950/20 border border-slate-200 dark:border-slate-800 border-l-4 border-l-rose-500',
+        container: 'bg-rose-50/60 dark:bg-[#14151a] border border-[#dedee5] dark:border-[#686b82]/25 border-l-4 border-l-rose-500',
         text: 'text-rose-700 dark:text-rose-400',
         label: 'Defeat',
       };

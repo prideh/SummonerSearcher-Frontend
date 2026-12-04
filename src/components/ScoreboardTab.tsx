@@ -84,27 +84,27 @@ const TeamDetails: React.FC<{
   const getHeaderInfo = () => {
     if (isRemake) {
       return {
-        bgClass: 'bg-slate-200/70 dark:bg-slate-800/70 border-b border-slate-300 dark:border-slate-700',
-        textClass: 'text-slate-500 dark:text-slate-400',
+        bgClass: 'bg-kraken-elevated border-b border-kraken-border',
+        textClass: 'text-kraken-muted',
         label: 'Remake',
       };
     }
 
-    const teamColorClass = teamId === 100 ? 'text-sky-600 dark:text-sky-400' : 'text-rose-600 dark:text-rose-400';
+    const teamColorClass = teamId === 100 ? 'text-kraken-purple-text' : 'text-rose-400';
     const outcomeLabel = isWin ? 'Victory' : 'Defeat';
 
     return {
-      bgClass: 'bg-slate-100 dark:bg-[#090d16] border-b border-slate-200 dark:border-slate-800',
+      bgClass: 'bg-kraken-elevated border-b border-kraken-border',
       textClass: teamColorClass,
       label: outcomeLabel,
     };
   };
 
   const headerInfo = getHeaderInfo();
-  const barColor = teamId === 100 ? 'bg-sky-500 dark:bg-cyan-400' : 'bg-rose-500 dark:bg-rose-400';
+  const barColor = teamId === 100 ? 'bg-kraken-purple' : 'bg-rose-500';
 
   return (
-    <div className="bg-slate-50/70 dark:bg-[#0b101d] border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden telemetry-nums">
+    <div className="bg-kraken-surface border border-kraken-border rounded-xl overflow-hidden telemetry-nums">
       {/* Team Header + Sortable Column Controls */}
       <div className={`flex flex-wrap justify-between items-center gap-2 px-3 py-2 ${headerInfo.bgClass}`}>
         <div className="flex items-center gap-2">
@@ -112,28 +112,28 @@ const TeamDetails: React.FC<{
             {headerInfo.label} ({teamId === 100 ? 'Blue' : 'Red'} Team)
           </p>
         </div>
-        <div className="flex items-center space-x-3 text-slate-600 dark:text-slate-400 text-xs">
-          <div className="hidden sm:flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider border-r border-slate-300 dark:border-slate-700 pr-2.5">
-            <span className="text-slate-400">Sort:</span>
-            <button type="button" onClick={() => toggleSort('kda')} className="hover:text-sky-500 dark:hover:text-cyan-400">
+        <div className="flex items-center space-x-3 text-kraken-muted text-xs">
+          <div className="hidden sm:flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider border-r border-kraken-border pr-2.5">
+            <span className="text-kraken-muted">Sort:</span>
+            <button type="button" onClick={() => toggleSort('kda')} className="hover:text-kraken-purple-text">
               KDA{sortArrow('kda')}
             </button>
             <span>·</span>
-            <button type="button" onClick={() => toggleSort('dmg')} className="hover:text-sky-500 dark:hover:text-cyan-400">
+            <button type="button" onClick={() => toggleSort('dmg')} className="hover:text-kraken-purple-text">
               DMG{sortArrow('dmg')}
             </button>
             <span>·</span>
-            <button type="button" onClick={() => toggleSort('cs')} className="hover:text-sky-500 dark:hover:text-cyan-400">
+            <button type="button" onClick={() => toggleSort('cs')} className="hover:text-kraken-purple-text">
               CS{sortArrow('cs')}
             </button>
           </div>
-          <span title="Gold"><span className="font-bold text-slate-900 dark:text-slate-200">{formatNumber(teamGold)}</span> G</span>
-          <span className="font-bold text-slate-900 dark:text-slate-200">{teamKills} / {teamDeaths} / {teamAssists}</span>
+          <span title="Gold"><span className="font-bold text-kraken-text">{formatNumber(teamGold)}</span> G</span>
+          <span className="font-bold text-kraken-text">{teamKills} / {teamDeaths} / {teamAssists}</span>
         </div>
       </div>
 
       {/* Player Rows */}
-      <div className="text-xs divide-y divide-slate-200/70 dark:divide-slate-800/70">
+      <div className="text-xs divide-y divide-kraken-border">
         {sortedTeam.map((p, index) => {
           const kdaRatio = ((p.kills ?? 0) + (p.assists ?? 0)) / (p.deaths === 0 ? 1 : (p.deaths ?? 1));
           const dmgPct = Math.min(100, Math.round(((p.totalDamageDealtToChampions ?? 0) / Math.max(1, maxMatchDmg)) * 100));
@@ -142,7 +142,7 @@ const TeamDetails: React.FC<{
           return (
             <div 
               key={p.participantId ?? p.puuid} 
-              className={`grid grid-cols-[auto_1fr_auto] md:grid-cols-[1fr_92px_84px_44px_196px] gap-x-2 items-center px-2.5 py-2 cursor-pointer hover:bg-sky-50/70 dark:hover:bg-slate-800/60 transition-colors duration-150 ${p.puuid === searchedPlayerPuuid ? 'bg-sky-500/10 dark:bg-cyan-500/15 border-l-2 border-l-sky-500 dark:border-l-cyan-400' : (index % 2 === 0 ? 'bg-white/60 dark:bg-slate-900/30' : 'bg-transparent')}`}
+              className={`grid grid-cols-[auto_1fr_auto] md:grid-cols-[1fr_92px_84px_44px_196px] gap-x-2 items-center px-2.5 py-2 cursor-pointer hover:bg-kraken-hover transition-colors duration-150 ${p.puuid === searchedPlayerPuuid ? 'bg-kraken-purple-subtle border-l-2 border-l-kraken-purple' : (index % 2 === 0 ? 'bg-kraken-elevated/35' : 'bg-transparent')}`}
               onClick={() => {
                 if (p.riotIdGameName && p.riotIdTagline) {
                   onPlayerClick(p.riotIdGameName, p.riotIdTagline);
@@ -152,7 +152,7 @@ const TeamDetails: React.FC<{
               {/* Player (Champion, Name) */}
               <div className="flex items-center space-x-2 min-w-0 col-span-2 md:col-span-1">
                 <div className="shrink-0">
-                  <img src={`${CDN_URL}/img/champion/${getCorrectChampionName(p.championName)}.png`} loading="lazy" alt={p.championName} className="w-8 h-8 rounded border border-slate-300 dark:border-slate-700" />
+                  <img src={`${CDN_URL}/img/champion/${getCorrectChampionName(p.championName)}.png`} loading="lazy" alt={p.championName} className="w-8 h-8 rounded-md border border-kraken-border" />
                 </div>
                 <div className="hidden md:flex flex-col space-y-0.5 shrink-0">
                   <SummonerSpellIcon spellId={p.summoner1Id} className="w-4 h-4" />
@@ -174,8 +174,8 @@ const TeamDetails: React.FC<{
                   data-tooltip-id="player-name-tooltip"
                   data-tooltip-content={`${p.riotIdGameName}#${p.riotIdTagline}`}
                 >
-                  <span className={`font-bold ${p.puuid === searchedPlayerPuuid ? 'text-sky-600 dark:text-cyan-400' : 'text-slate-900 dark:text-slate-200'}`}>{p.riotIdGameName}</span>
-                  <span className="text-slate-400 dark:text-slate-500 ml-1 telemetry-nums">#{p.riotIdTagline}</span>
+                  <span className={`font-bold ${p.puuid === searchedPlayerPuuid ? 'text-kraken-purple-text' : 'text-kraken-text'}`}>{p.riotIdGameName}</span>
+                  <span className="text-kraken-muted ml-1 telemetry-nums">#{p.riotIdTagline}</span>
                 </div>
               </div>
 

@@ -44,24 +44,35 @@ const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({ switchToLogin }
   };
 
   return (
-    <div className="flex items-center justify-center p-4">
+    <div className="flex items-center justify-center p-4 sm:p-5">
       <form onSubmit={handleSubmit} className="w-full max-w-sm">
-        <h2 className="text-2xl font-bold mb-4 text-gray-800 dark:text-gray-100">Forgot Password</h2>
-        {successMessage && <p className="text-green-500 text-sm italic mb-4">{successMessage}</p>}
-        {error && <p className="text-red-500 text-xs italic mb-4">{error}</p>}
-        <div className="mb-4">
-          <label htmlFor="email" className="block text-gray-600 dark:text-gray-400 text-sm font-bold mb-2">Email</label>
+        <div className="mb-5">
+          <h2 className="text-xl font-bold text-kraken-text tracking-tight">Forgot Password</h2>
+          <p className="text-xs text-kraken-muted mt-0.5">Enter your email to receive a password reset link</p>
+        </div>
+        {successMessage && (
+          <div className="mb-4 px-3 py-2 rounded-lg bg-kraken-green/15 border border-kraken-green/35 text-kraken-green text-xs font-medium">
+            {successMessage}
+          </div>
+        )}
+        {error && (
+          <div className="mb-4 px-3 py-2 rounded-lg bg-rose-500/15 border border-rose-500/35 text-rose-400 text-xs font-medium">
+            {error}
+          </div>
+        )}
+        <div className="mb-5">
+          <label htmlFor="email" className="block text-kraken-muted text-xs font-bold uppercase tracking-wider mb-1.5">Email</label>
           <input
             type="email"
             id="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="shadow appearance-none border border-gray-300 dark:border-gray-700 rounded w-full py-2 px-3 bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-300 leading-tight focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500"
+            className="kraken-input w-full py-2.5 px-3 text-sm"
             required
           />
         </div>
-        <div className="flex items-center justify-between mb-4">
-          <button type="submit" disabled={isSubmitting} className="bg-cyan-600 hover:bg-cyan-700 disabled:bg-cyan-400/50 disabled:cursor-not-allowed text-white font-bold py-2 px-4 rounded focus:shadow-outline">
+        <div className="mb-4">
+          <button type="submit" disabled={isSubmitting} className="w-full kraken-btn-primary py-2.5 px-4 text-sm disabled:opacity-50 disabled:cursor-not-allowed">
             {isSubmitting ? 'Sending...' : 'Send Reset Link'}
           </button>
         </div>
@@ -70,12 +81,12 @@ const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({ switchToLogin }
                 <button 
                   type="button" 
                   onClick={switchToLogin}
-                  className="inline-block align-baseline font-bold text-sm text-cyan-400 hover:text-cyan-300 focus:outline-none"
+                  className="inline-block align-baseline font-bold text-xs text-kraken-purple-text hover:underline focus:outline-none"
                 >
                   Back to Login
                 </button>
             ) : (
-                <Link to="/login" className="inline-block align-baseline font-bold text-sm text-cyan-400 hover:text-cyan-300">
+                <Link to="/login" className="inline-block align-baseline font-bold text-xs text-kraken-purple-text hover:underline">
                     Back to Login
                 </Link>
             )}

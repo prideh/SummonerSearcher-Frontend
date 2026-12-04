@@ -1,14 +1,197 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ==========================================================================
+   Kraken Design System Tokens
+   - Default theme: Kraken Dark (.dark on <html>)
+   - Light mode: :root (preserves full legibility and contrast)
+   ========================================================================== */
+
 :root {
+  /* Typography */
   --font-sans: 'Plus Jakarta Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Surface & Canvas (Light) */
+  --kraken-bg: #f6f6fa;
+  --kraken-surface: #ffffff;
+  --kraken-surface-elevated: #f0f0f7;
+  --kraken-surface-hover: #ebebf5;
+  --kraken-border: #dedee5;
+  --kraken-border-strong: #c8c8d4;
+
+  /* Text Hierarchy (Light) */
+  --kraken-text: #101114;
+  --kraken-text-secondary: #505366;
+  --kraken-text-muted: #686b82;
+
+  /* Brand & Accents */
+  --kraken-purple: #7132f5;
+  --kraken-purple-hover: #5b1ecf;
+  --kraken-purple-dark: #5741d8;
+  --kraken-purple-text: #7132f5;
+  --kraken-purple-subtle: rgba(113, 50, 245, 0.12);
+  --kraken-purple-border: rgba(113, 50, 245, 0.35);
+
+  /* Semantic Telemetry */
+  --kraken-green: #149e61;
+  --kraken-green-subtle: rgba(20, 158, 97, 0.12);
+  --kraken-red: #e11d48;
+  --kraken-red-subtle: rgba(225, 29, 72, 0.12);
+  --kraken-amber: #d97706;
+  --kraken-amber-subtle: rgba(217, 119, 6, 0.12);
+  --kraken-silver-blue: #686b82;
+  --kraken-cool-gray: #686b82;
+
+  /* Radii & Spacing */
+  --kraken-radius-sm: 0.5rem;
+  --kraken-radius-md: 0.75rem;
+  --kraken-radius-lg: 1rem;
+  --kraken-radius-xl: 1.25rem;
+  --kraken-radius-pill: 9999px;
+  --kraken-card-pad: 1rem;
+  --kraken-section-gap: 1.25rem;
+
+  /* Elevation */
+  --kraken-shadow-card: 0 4px 24px rgba(16, 17, 20, 0.05);
+  --kraken-shadow-elevated: 0 12px 36px rgba(16, 17, 20, 0.12);
+  --kraken-shadow-glow: 0 0 24px rgba(113, 50, 245, 0.14);
 }
 
+.dark {
+  /* Surface & Canvas (Kraken Dark) */
+  --kraken-bg: #101114;
+  --kraken-surface: #14151a;
+  --kraken-surface-elevated: #1a1c24;
+  --kraken-surface-hover: #21242e;
+  --kraken-border: rgba(104, 107, 130, 0.24);
+  --kraken-border-strong: rgba(104, 107, 130, 0.42);
+
+  /* Text Hierarchy (Kraken Dark) */
+  --kraken-text: #f4f5f8;
+  --kraken-text-secondary: #c3c6d4;
+  --kraken-text-muted: #9497a9;
+
+  /* Brand & Accents */
+  --kraken-purple: #7132f5;
+  --kraken-purple-hover: #5b1ecf;
+  --kraken-purple-dark: #5741d8;
+  --kraken-purple-text: #a78bfa;
+  --kraken-purple-subtle: rgba(133, 91, 251, 0.16);
+  --kraken-purple-border: rgba(113, 50, 245, 0.45);
+
+  /* Semantic Telemetry */
+  --kraken-green: #149e61;
+  --kraken-green-subtle: rgba(20, 158, 97, 0.16);
+  --kraken-red: #f43f5e;
+  --kraken-red-subtle: rgba(244, 63, 94, 0.16);
+  --kraken-amber: #fbbf24;
+  --kraken-amber-subtle: rgba(251, 191, 36, 0.14);
+  --kraken-silver-blue: #9497a9;
+  --kraken-cool-gray: #686b82;
+
+  /* Elevation */
+  --kraken-shadow-card: 0 4px 24px rgba(0, 0, 0, 0.24);
+  --kraken-shadow-elevated: 0 16px 48px rgba(0, 0, 0, 0.55);
+  --kraken-shadow-glow: 0 0 28px rgba(113, 50, 245, 0.22);
+}
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --color-kraken-bg: var(--kraken-bg);
+  --color-kraken-surface: var(--kraken-surface);
+  --color-kraken-elevated: var(--kraken-surface-elevated);
+  --color-kraken-hover: var(--kraken-surface-hover);
+  --color-kraken-border: var(--kraken-border);
+  --color-kraken-border-strong: var(--kraken-border-strong);
+
+  --color-kraken-text: var(--kraken-text);
+  --color-kraken-secondary: var(--kraken-text-secondary);
+  --color-kraken-muted: var(--kraken-text-muted);
+
+  --color-kraken-purple: var(--kraken-purple);
+  --color-kraken-purple-hover: var(--kraken-purple-hover);
+  --color-kraken-purple-dark: var(--kraken-purple-dark);
+  --color-kraken-purple-text: var(--kraken-purple-text);
+  --color-kraken-purple-subtle: var(--kraken-purple-subtle);
+  --color-kraken-purple-border: var(--kraken-purple-border);
+
+  --color-kraken-green: var(--kraken-green);
+  --color-kraken-red: var(--kraken-red);
+  --color-kraken-amber: var(--kraken-amber);
+
+  --radius-kraken-sm: var(--kraken-radius-sm);
+  --radius-kraken-md: var(--kraken-radius-md);
+  --radius-kraken-lg: var(--kraken-radius-lg);
+  --radius-kraken-xl: var(--kraken-radius-xl);
+}
+
+html,
 body {
+  background-color: var(--kraken-bg);
+  color: var(--kraken-text);
   font-family: var(--font-sans);
   letter-spacing: -0.011em;
+}
+
+/* Shared Kraken Surface & Control Primitives */
+.kraken-card {
+  background-color: var(--kraken-surface);
+  border: 1px solid var(--kraken-border);
+  border-radius: var(--kraken-radius-md);
+  box-shadow: var(--kraken-shadow-card);
+}
+
+.kraken-card-elevated {
+  background-color: var(--kraken-surface-elevated);
+  border: 1px solid var(--kraken-border);
+  border-radius: var(--kraken-radius-md);
+}
+
+.kraken-input {
+  background-color: var(--kraken-surface-elevated);
+  border: 1px solid var(--kraken-border);
+  color: var(--kraken-text);
+  border-radius: var(--kraken-radius-md);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.kraken-input::placeholder {
+  color: var(--kraken-text-muted);
+}
+
+.kraken-input:focus {
+  outline: none;
+  border-color: var(--kraken-purple);
+  box-shadow: 0 0 0 2px var(--kraken-purple-subtle);
+}
+
+.kraken-btn-primary {
+  background-color: var(--kraken-purple);
+  color: #ffffff;
+  border-radius: var(--kraken-radius-md);
+  font-weight: 600;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.kraken-btn-primary:hover:not(:disabled) {
+  background-color: var(--kraken-purple-hover);
+}
+
+.kraken-btn-secondary {
+  background-color: var(--kraken-surface-elevated);
+  border: 1px solid var(--kraken-border);
+  color: var(--kraken-text);
+  border-radius: var(--kraken-radius-md);
+  font-weight: 600;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.kraken-btn-secondary:hover:not(:disabled) {
+  background-color: var(--kraken-surface-hover);
+  border-color: var(--kraken-border-strong);
 }
 
 @keyframes slide-down {
