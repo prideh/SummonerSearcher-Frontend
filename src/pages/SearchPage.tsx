@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useAuthStore, isSameStarredProfile } from '../store/authStore';
+import { useAuthStore, isSameStarredProfile, formatWelcomeName } from '../store/authStore';
 import { getSummonerByName, getMatches } from '../api/riot';
 import { useSearchParams, useParams, useNavigate } from 'react-router-dom';
 import type { SummonerData } from '../types/summoner';
@@ -413,10 +413,13 @@ const SearchPage: React.FC = () => {
   }, [searchParams, performSearch, lastSearchedSummoner, starredProfile, summonerData, setRegion, pathRegion, riotId, navigate]);
   
   const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
+  const username = useAuthStore((state) => state.username);
+  const displayName = useAuthStore((state) => state.displayName);
+  const syncStarredProfile = useAuthStore((state) => state.syncStarredProfile);
   const localRecentSearches = useAuthStore((state) => state.recentSearches);
 
   /**
-   * Effect to fetch the user's recent searches on component mount.
+   * Effect to fetch the user's recent searches and starred profile on component mount.
    */
   useEffect(() => {
     // If we are performing a search (URL params present), skip the initial fetch/sync.
@@ -435,6 +438,7 @@ const SearchPage: React.FC = () => {
 
     const controller = new AbortController();
     fetchRecentSearches(controller.signal);
+    syncStarredProfile?.();
     return () => controller.abort();
     // We only want this to run on mount or login change, not on localRecentSearches change if we are searching
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -593,21 +597,27 @@ const SearchPage: React.FC = () => {
         <div className={`text-center ${!summonerData && !loading ? 'mt-4 mb-6' : 'mb-5'}`}>
           <h1
             data-testid="search-page-heading"
-            className="text-4xl sm:text-5xl font-bold text-[#101114] dark:text-white tracking-[-0.03em] leading-[1.15]"
+            className="text-4xl sm:text-5xl font-bold text-kraken-text tracking-[-0.03em] leading-[1.15]"
           >
-            {isShowingStarredProfile && welcomeName ? `Welcome back ${welcomeName}` : 'Find a player'}
+            {isShowingStarredProfile
+              ? isLoggedIn && formatWelcomeName(displayName, username)
+                ? `Welcome back, ${formatWelcomeName(displayName, username)}`
+                : welcomeName
+                  ? `Welcome back ${welcomeName}`
+                  : 'Find a player'
+              : 'Find a player'}
           </h1>
           {!isShowingStarredProfile && !summonerData && (
-            <p className="mt-2 text-sm text-[#686b82] dark:text-[#9497a9]">
+            <p className="mt-2 text-sm text-kraken-muted">
               Search any Riot ID to view ranked standing, recent form, and match history.
             </p>
           )}
           {isShowingStarredProfile && starredProfile && (
             <div
               data-testid="starred-landing-badge"
-              className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-[11px] font-bold text-amber-700 dark:text-amber-300 telemetry-nums"
+              className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-kraken-amber/12 border border-kraken-amber/35 text-[11px] font-bold text-kraken-amber telemetry-nums"
             >
-              <svg className="w-3 h-3 text-amber-500 dark:text-amber-400 fill-current" viewBox="0 0 24 24">
+              <svg className="w-3 h-3 fill-current" viewBox="0 0 24 24">
                 <path d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
               </svg>
               <span>

@@ -306,4 +306,71 @@ describe('SearchPage', () => {
     expect(screen.getByText(/Don't know who to search for/i)).toBeInTheDocument();
     expect(riotApi.getSummonerByName).not.toHaveBeenCalled();
   });
+
+  it('shows "Welcome back, <email prefix>" when logged in with no displayName set', async () => {
+    mockStoreState.isLoggedIn = true;
+    mockStoreState.username = 'mahdi@example.com';
+    mockStoreState.displayName = null;
+    mockStoreState.starredProfile = {
+      gameName: 'Lagily',
+      tagLine: 'lol',
+      region: 'EUW1',
+    };
+
+    const mockSummonerData = {
+      puuid: 'lagily-puuid',
+      gameName: 'Lagily',
+      tagLine: 'lol',
+      region: 'EUW1',
+      recentMatches: [],
+      lastUpdated: new Date().toISOString(),
+    };
+    (riotApi.getSummonerByName as any).mockResolvedValue(mockSummonerData);
+
+    render(
+      <MemoryRouter initialEntries={['/search']}>
+        <Routes>
+          <Route path="/search" element={<SearchPage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('heading', { name: 'Welcome back, mahdi' })).toBeInTheDocument();
+    expect(screen.getByTestId('starred-landing-badge')).toHaveTextContent('Starred Profile · Lagily#lol (EUW)');
+
+    await waitFor(() => {
+      expect(riotApi.getSummonerByName).toHaveBeenCalledWith('EUW1', 'Lagily', 'lol', expect.anything());
+    });
+  });
+
+  it('shows "Welcome back, <displayName>" when logged in with a displayName set', async () => {
+    mockStoreState.isLoggedIn = true;
+    mockStoreState.username = 'mahdi@example.com';
+    mockStoreState.displayName = 'Mahdi';
+    mockStoreState.starredProfile = {
+      gameName: 'Lagily',
+      tagLine: 'lol',
+      region: 'EUW1',
+    };
+
+    (riotApi.getSummonerByName as any).mockResolvedValue({
+      puuid: 'lagily-puuid',
+      gameName: 'Lagily',
+      tagLine: 'lol',
+      region: 'EUW1',
+      recentMatches: [],
+      lastUpdated: new Date().toISOString(),
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/search']}>
+        <Routes>
+          <Route path="/search" element={<SearchPage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('heading', { name: 'Welcome back, Mahdi' })).toBeInTheDocument();
+    expect(screen.getByTestId('starred-landing-badge')).toHaveTextContent('Starred Profile · Lagily#lol (EUW)');
+  });
 });

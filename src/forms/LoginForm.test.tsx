@@ -65,7 +65,7 @@ describe('LoginForm', () => {
     
     await waitFor(() => {
       expect(loginUser).toHaveBeenCalledWith('test@example.com', 'password123');
-      expect(mockLogin).toHaveBeenCalledWith('fake-token', 'test@example.com', false, true);
+      expect(mockLogin).toHaveBeenCalledWith('fake-token', 'test@example.com', false, true, null);
     });
   });
 
