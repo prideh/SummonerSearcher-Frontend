@@ -40,7 +40,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, switchToRegister, swit
       const data = await loginUser(email, password);
       if (data && data.jwt) {
         // Standard login success: store token and user data.
-        login(data.jwt, email, data.twoFactorEnabled, data.darkmodePreference ?? true);
+        login(data.jwt, email, data.twoFactorEnabled, data.darkmodePreference ?? true, data.displayName ?? null);
         if (onSuccess) {
           onSuccess();
         } else {

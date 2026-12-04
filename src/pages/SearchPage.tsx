@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useAuthStore, isSameStarredProfile } from '../store/authStore';
+import { useAuthStore, isSameStarredProfile, formatWelcomeName } from '../store/authStore';
 import { getSummonerByName, getMatches } from '../api/riot';
 import { useSearchParams, useParams, useNavigate } from 'react-router-dom';
 import type { SummonerData } from '../types/summoner';
@@ -377,10 +377,13 @@ const SearchPage: React.FC = () => {
   }, [searchParams, performSearch, lastSearchedSummoner, starredProfile, summonerData, setRegion, pathRegion, riotId, navigate]);
   
   const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
+  const username = useAuthStore((state) => state.username);
+  const displayName = useAuthStore((state) => state.displayName);
+  const syncStarredProfile = useAuthStore((state) => state.syncStarredProfile);
   const localRecentSearches = useAuthStore((state) => state.recentSearches);
 
   /**
-   * Effect to fetch the user's recent searches on component mount.
+   * Effect to fetch the user's recent searches and starred profile on component mount.
    */
   useEffect(() => {
     // If we are performing a search (URL params present), skip the initial fetch/sync.
@@ -399,6 +402,7 @@ const SearchPage: React.FC = () => {
 
     const controller = new AbortController();
     fetchRecentSearches(controller.signal);
+    syncStarredProfile?.();
     return () => controller.abort();
     // We only want this to run on mount or login change, not on localRecentSearches change if we are searching
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -554,7 +558,13 @@ const SearchPage: React.FC = () => {
             data-testid="search-page-heading"
             className="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight"
           >
-            {isShowingStarredProfile && welcomeName ? `Welcome back ${welcomeName}` : 'Summoner Search'}
+            {isShowingStarredProfile
+              ? isLoggedIn && formatWelcomeName(displayName, username)
+                ? `Welcome back, ${formatWelcomeName(displayName, username)}`
+                : welcomeName
+                  ? `Welcome back ${welcomeName}`
+                  : 'Summoner Search'
+              : 'Summoner Search'}
           </h1>
           {isShowingStarredProfile && starredProfile && (
             <div

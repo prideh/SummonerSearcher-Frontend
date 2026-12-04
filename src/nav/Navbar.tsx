@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
-import { updateDarkModePreference } from '../api/user';
+import { updateDarkModePreference, updateDisplayName } from '../api/user';
 
 /**
  * The main navigation bar for the application.
@@ -9,16 +9,45 @@ import { updateDarkModePreference } from '../api/user';
  */
 const Navbar: React.FC = () => {
   const username = useAuthStore((state) => state.username);
+  const displayName = useAuthStore((state) => state.displayName);
+  const setDisplayName = useAuthStore((state) => state.setDisplayName);
   const logout = useAuthStore((state) => state.logout);
   const isDarkMode = useAuthStore((state) => state.darkMode);
   const setDarkMode = useAuthStore((state) => state.setDarkMode);
   const openAuthModal = useAuthStore((state) => state.openAuthModal);
   const [isOpen, setIsOpen] = useState(false); // Mobile menu state
   const [isDropdownOpen, setIsDropdownOpen] = useState(false); // User dropdown state
+  const [draftDisplayName, setDraftDisplayName] = useState(displayName ?? '');
+  const [savingDisplayName, setSavingDisplayName] = useState(false);
+  const [displayNameStatus, setDisplayNameStatus] = useState<'saved' | 'error' | null>(null);
   const location = useLocation();
   const navigate = useNavigate();
 
   const dropdownRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    if (isDropdownOpen) {
+      setDraftDisplayName(displayName ?? '');
+      setDisplayNameStatus(null);
+    }
+  }, [isDropdownOpen, displayName]);
+
+  const handleSaveDisplayName = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (savingDisplayName) return;
+    setSavingDisplayName(true);
+    setDisplayNameStatus(null);
+    try {
+      const saved = await updateDisplayName(draftDisplayName);
+      setDisplayName(saved);
+      setDraftDisplayName(saved ?? '');
+      setDisplayNameStatus('saved');
+    } catch {
+      setDisplayNameStatus('error');
+    } finally {
+      setSavingDisplayName(false);
+    }
+  };
 
   // Close dropdown when clicking outside
   React.useEffect(() => {
@@ -179,7 +208,51 @@ const Navbar: React.FC = () => {
                   
                   {/* Dropdown Menu */}
                   {isDropdownOpen && (
-                    <div className="absolute right-0 mt-1.5 w-48 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 rounded-md shadow-lg py-1 focus:outline-none z-50">
+                    <div
+                      data-testid="account-dropdown-menu"
+                      className="absolute right-0 mt-1.5 w-64 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 rounded-md shadow-lg py-1.5 focus:outline-none z-50"
+                    >
+                      <form onSubmit={handleSaveDisplayName} className="px-3 py-2 border-b border-slate-200 dark:border-slate-800">
+                        <label
+                          htmlFor="navbar-display-name"
+                          className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1"
+                        >
+                          Display name
+                        </label>
+                        <div className="flex items-center gap-1.5">
+                          <input
+                            id="navbar-display-name"
+                            data-testid="display-name-input"
+                            type="text"
+                            maxLength={40}
+                            value={draftDisplayName}
+                            onChange={(e) => {
+                              setDraftDisplayName(e.target.value);
+                              if (displayNameStatus) setDisplayNameStatus(null);
+                            }}
+                            placeholder="Optional"
+                            className="w-full min-w-0 px-2 py-1 text-xs rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-sky-500 dark:focus:ring-cyan-400"
+                          />
+                          <button
+                            type="submit"
+                            data-testid="display-name-save"
+                            disabled={savingDisplayName}
+                            className="shrink-0 px-2.5 py-1 text-xs font-bold rounded bg-sky-600 hover:bg-sky-500 dark:bg-cyan-400 dark:hover:bg-cyan-300 text-white dark:text-slate-950 disabled:opacity-50 transition-colors"
+                          >
+                            {savingDisplayName ? '...' : 'Save'}
+                          </button>
+                        </div>
+                        {displayNameStatus === 'saved' && (
+                          <p data-testid="display-name-status" className="mt-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                            Saved
+                          </p>
+                        )}
+                        {displayNameStatus === 'error' && (
+                          <p data-testid="display-name-status" className="mt-1 text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                            Could not save
+                          </p>
+                        )}
+                      </form>
                       {userLinks.map((item) => (
                          <Link
                             key={item.name}
