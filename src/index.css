@@ -4,6 +4,17 @@
 :root {
   --font-sans: 'Plus Jakarta Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --kraken-bg: #101114;
+  --kraken-surface: #14151a;
+  --kraken-surface-elevated: #1a1c24;
+  --kraken-border: rgba(104, 107, 130, 0.24);
+  --kraken-purple: #7132f5;
+  --kraken-purple-dark: #5741d8;
+  --kraken-purple-deep: #5b1ecf;
+  --kraken-purple-subtle: rgba(133, 91, 251, 0.16);
+  --kraken-green: #149e61;
+  --kraken-silver-blue: #9497a9;
+  --kraken-cool-gray: #686b82;
 }
 
 body {

@@ -289,7 +289,7 @@ describe('SearchPage', () => {
     });
   });
 
-  it('stays as default Summoner Search landing page when no star is in cache', () => {
+  it('stays as default Find a player landing page when no star is in cache', () => {
     mockStoreState.starredProfile = null;
     mockStoreState.lastSearchedSummoner = null;
 
@@ -301,7 +301,7 @@ describe('SearchPage', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByRole('heading', { name: 'Summoner Search' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Find a player' })).toBeInTheDocument();
     expect(screen.queryByTestId('starred-landing-badge')).not.toBeInTheDocument();
     expect(screen.getByText(/Don't know who to search for/i)).toBeInTheDocument();
     expect(riotApi.getSummonerByName).not.toHaveBeenCalled();

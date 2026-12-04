@@ -81,22 +81,19 @@ const Navbar: React.FC = () => {
   ];
 
   return (
-    <nav className="sticky top-0 z-50 w-full bg-white/95 dark:bg-[#0d1322]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors duration-200">
+    <nav className="sticky top-0 z-50 w-full bg-white/95 dark:bg-[#101114]/95 backdrop-blur-md border-b border-[#dedee5] dark:border-[#686b82]/25 transition-colors duration-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14">
           
           {/* Brand + Desktop Navigation */}
           <div className="flex items-center space-x-8">
             <Link to="/search" className="flex items-center space-x-2.5 group">
-              <div className="w-8 h-8 rounded-lg bg-slate-900 dark:bg-slate-800/90 border border-slate-700 dark:border-cyan-500/40 flex items-center justify-center p-1.5 shadow-xs">
-                <img src="/lol.svg" alt="Summoner Searcher" className="w-full h-full object-contain" />
+              <div className="w-8 h-8 rounded-xl bg-[#7132f5] border border-[#5741d8] flex items-center justify-center p-1.5 shadow-xs">
+                <img src="/lol.svg" alt="Summoner Searcher" className="w-full h-full object-contain brightness-0 invert" />
               </div>
-              <div className="flex items-baseline gap-1.5">
-                <span className="font-extrabold text-sm sm:text-base tracking-tight text-slate-900 dark:text-slate-100 group-hover:text-sky-600 dark:group-hover:text-cyan-400 transition-colors">
+              <div className="flex items-baseline gap-2">
+                <span className="font-bold text-sm sm:text-base tracking-[-0.02em] text-[#101114] dark:text-white group-hover:text-[#7132f5] dark:group-hover:text-[#a78bfa] transition-colors">
                   Summoner Searcher
-                </span>
-                <span className="hidden sm:inline-block text-[10px] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded bg-sky-500/10 dark:bg-cyan-500/15 text-sky-600 dark:text-cyan-400 border border-sky-500/20 dark:border-cyan-500/30 telemetry-nums">
-                  TELEMETRY
                 </span>
               </div>
             </Link>
@@ -106,15 +103,15 @@ const Navbar: React.FC = () => {
                 <Link
                   key={item.name}
                   to={item.path}
-                  className={`relative px-1.5 py-4 text-xs font-bold uppercase tracking-wider transition-colors duration-150 ${
+                  className={`relative px-1.5 py-4 text-xs font-semibold uppercase tracking-wider transition-colors duration-150 ${
                     isActive(item.path)
-                      ? 'text-sky-600 dark:text-cyan-400'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                      ? 'text-[#7132f5] dark:text-[#a78bfa]'
+                      : 'text-[#686b82] dark:text-[#9497a9] hover:text-[#101114] dark:hover:text-white'
                   }`}
                 >
                   {item.name}
                   {isActive(item.path) && (
-                    <span className="absolute bottom-0 left-0 w-full h-0.5 bg-sky-600 dark:bg-cyan-400" />
+                    <span className="absolute bottom-0 left-0 w-full h-0.5 bg-[#7132f5]" />
                   )}
                 </Link>
               ))}
@@ -122,16 +119,16 @@ const Navbar: React.FC = () => {
           </div>
 
           {/* Right Side Actions */}
-          <div className="hidden md:flex items-center space-x-3">
+          <div className="hidden md:flex items-center space-x-2.5">
             {/* Command Palette Trigger */}
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent('open-command-palette'))}
-              className="flex items-center gap-2 px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#111827] text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:border-sky-500/50 dark:hover:border-cyan-400/50 transition-colors"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[#dedee5] dark:border-[#686b82]/30 bg-[#f6f6fa] dark:bg-[#14151a] text-xs font-medium text-[#686b82] dark:text-[#9497a9] hover:text-[#101114] dark:hover:text-white hover:border-[#7132f5]/50 transition-colors"
               title="Open Command Palette (⌘K)"
             >
               <span>Quick Search</span>
-              <kbd className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-cyan-400 telemetry-nums">
+              <kbd className="px-1.5 py-0.5 text-[10px] font-bold rounded-md bg-white dark:bg-[#1a1c24] border border-[#dedee5] dark:border-[#686b82]/30 text-[#7132f5] dark:text-[#a78bfa] telemetry-nums">
                 ⌘K
               </kbd>
             </button>
@@ -139,37 +136,37 @@ const Navbar: React.FC = () => {
             {/* Theme Toggle */}
             <button
               onClick={handleThemeToggle}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#111827] text-xs font-semibold text-slate-700 dark:text-slate-300 hover:border-sky-500/50 dark:hover:border-cyan-400/50 transition-colors focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[#dedee5] dark:border-[#686b82]/30 bg-[#f6f6fa] dark:bg-[#14151a] text-xs font-semibold text-[#101114] dark:text-[#f4f5f8] hover:border-[#7132f5]/50 transition-colors focus:outline-none focus:ring-2 focus:ring-[#7132f5]/25"
               aria-label="Toggle Dark Mode"
             >
               {isDarkMode ? (
                 <>
-                  <svg className="w-4 h-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                  <svg className="w-4 h-4 text-[#a78bfa]" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
                   </svg>
-                  <span>Dark Mode</span>
+                  <span>Dark</span>
                 </>
               ) : (
                 <>
-                  <svg className="w-4 h-4 text-sky-600" fill="currentColor" viewBox="0 0 20 20">
+                  <svg className="w-4 h-4 text-[#7132f5]" fill="currentColor" viewBox="0 0 20 20">
                     <path
                       fillRule="evenodd"
                       d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.707.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm-.707 10.607a1 1 0 010-1.414l.707-.707a1 1 0 111.414 1.414l-.707.707a1 1 0 01-1.414 0zM3 11a1 1 0 100-2H2a1 1 0 100 2h1z"
                       clipRule="evenodd"
                     />
                   </svg>
-                  <span>Light Mode</span>
+                  <span>Light</span>
                 </>
               )}
             </button>
 
             {/* User Profile / Logout / Login */}
-            <div className="flex items-center space-x-3 pl-4 border-l border-slate-200 dark:border-slate-800">
+            <div className="flex items-center space-x-2 pl-3 border-l border-[#dedee5] dark:border-[#686b82]/25">
               {username ? (
                 <div className="relative" ref={dropdownRef}>
                   <button
                     onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                    className="flex items-center space-x-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-sky-600 dark:hover:text-cyan-400 focus:outline-none px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#111827]"
+                    className="flex items-center space-x-2 text-xs font-semibold text-[#101114] dark:text-[#f4f5f8] hover:text-[#7132f5] dark:hover:text-[#a78bfa] focus:outline-none px-3 py-1.5 rounded-xl border border-[#dedee5] dark:border-[#686b82]/30 bg-[#f6f6fa] dark:bg-[#14151a]"
                   >
                     <span>{username}</span>
                     <svg className={`w-3.5 h-3.5 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -179,25 +176,25 @@ const Navbar: React.FC = () => {
                   
                   {/* Dropdown Menu */}
                   {isDropdownOpen && (
-                    <div className="absolute right-0 mt-1.5 w-48 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 rounded-md shadow-lg py-1 focus:outline-none z-50">
+                    <div className="absolute right-0 mt-1.5 w-48 bg-white dark:bg-[#14151a] border border-[#dedee5] dark:border-[#686b82]/30 rounded-xl shadow-lg py-1 focus:outline-none z-50">
                       {userLinks.map((item) => (
                          <Link
                             key={item.name}
                             to={item.path}
                             onClick={() => setIsDropdownOpen(false)}
-                            className="block px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                            className="block px-4 py-2 text-xs font-semibold text-[#101114] dark:text-[#f4f5f8] hover:bg-[#855bfb]/10"
                           >
                             {item.name}
                           </Link>
                       ))}
-                      <div className="border-t border-slate-200 dark:border-slate-800 my-1"></div>
+                      <div className="border-t border-[#dedee5] dark:border-[#686b82]/20 my-1"></div>
                        <button
                         onClick={async () => {
                             await logout();
                             setIsDropdownOpen(false);
                             navigate('/search');
                         }}
-                        className="block w-full text-left px-4 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        className="block w-full text-left px-4 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10"
                         >
                         Logout
                         </button>
@@ -208,13 +205,13 @@ const Navbar: React.FC = () => {
                 <div className="flex items-center space-x-2">
                   <button
                     onClick={() => openAuthModal('login')}
-                    className="px-3.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors"
+                    className="px-3.5 py-1.5 text-xs font-semibold text-[#5741d8] dark:text-[#f4f5f8] border border-[#5741d8] dark:border-[#686b82]/35 hover:bg-[#855bfb]/15 rounded-xl transition-colors"
                   >
                     Login
                   </button>
                   <button
                     onClick={() => openAuthModal('register')}
-                    className="px-3.5 py-1.5 text-xs font-bold text-white dark:text-slate-950 bg-sky-600 hover:bg-sky-500 dark:bg-cyan-400 dark:hover:bg-cyan-300 rounded-md transition-colors shadow-xs"
+                    className="px-3.5 py-1.5 text-xs font-semibold text-white bg-[#7132f5] hover:bg-[#5b1ecf] rounded-xl transition-colors shadow-xs"
                   >
                     Register
                   </button>

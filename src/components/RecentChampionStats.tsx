@@ -40,9 +40,11 @@ const RecentChampionStats: React.FC<RecentChampionStatsProps> = ({ championStats
   return (
     <div className="text-center md:text-left telemetry-nums">
       <div className="flex justify-between items-center mb-2">
-        <h3 className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Last {overallStats.wins + overallStats.losses} Games</h3>
+        <h3 className="text-[11px] font-bold text-[#686b82] dark:text-[#9497a9] uppercase tracking-wider">
+          Recent Form · {overallStats.wins + overallStats.losses}G
+        </h3>
         <div className="text-xs text-right">
-          <span className={`font-extrabold ${getWinRateColorClass(Number(overallStats.winRate))}`}>
+          <span className={`font-bold ${getWinRateColorClass(Number(overallStats.winRate))}`}>
             {overallStats.wins}W {overallStats.losses}L ({Number(overallStats.winRate).toFixed(0)}%)
           </span>
         </div>

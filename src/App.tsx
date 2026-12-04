@@ -31,7 +31,7 @@ function App() {
   }, [versionReady, fetchItemData, fetchSummonerSpellData, fetchRuneData, fetchChampionData]);
 
   return (
-    <div className="bg-slate-100 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 h-screen flex flex-col overflow-y-auto antialiased selection:bg-sky-500/20 selection:text-sky-600 dark:selection:bg-cyan-400/20 dark:selection:text-cyan-300">
+    <div className="bg-[#f6f6fa] dark:bg-[#101114] text-[#101114] dark:text-[#f4f5f8] h-screen flex flex-col overflow-y-auto antialiased selection:bg-[#7132f5]/25 selection:text-[#7132f5] dark:selection:bg-[#7132f5]/30 dark:selection:text-[#b99eff]">
         <RateLimitBanner />
         <NavigationLayout />
         <AuthModal />
