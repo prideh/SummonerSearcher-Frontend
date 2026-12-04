@@ -28,6 +28,12 @@ interface MatchHistoryProps {
   loadingMore: boolean;
   /** The server region, forwarded to the Details timeline tab. */
   region: string;
+  /** Optional champion filter selected from Top Champions or Recent Form. */
+  selectedChampionFilter?: string | null;
+  /** Callback to clear champion filter. */
+  onClearChampionFilter?: () => void;
+  /** Optional match ID selected externally (e.g. from Recent Form mini-cards). */
+  externalExpandedMatchId?: string | null;
 }
 
 type OutcomeFilter = 'all' | 'win' | 'loss';
@@ -46,9 +52,18 @@ const MatchHistory: React.FC<MatchHistoryProps> = ({
   hasMore,
   loadingMore,
   region,
+  selectedChampionFilter,
+  onClearChampionFilter,
+  externalExpandedMatchId,
 }) => {
   const [outcomeFilter, setOutcomeFilter] = useState<OutcomeFilter>('all');
   const [expandedShelfMatchId, setExpandedShelfMatchId] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (externalExpandedMatchId) {
+      setExpandedShelfMatchId(externalExpandedMatchId);
+    }
+  }, [externalExpandedMatchId]);
 
   const avgLaneCsAt10 = useMemo(
     () => calculateAverageLaneCsAt10(matches, puuid),
@@ -57,13 +72,18 @@ const MatchHistory: React.FC<MatchHistoryProps> = ({
 
   const filteredMatches = useMemo(() => {
     if (!matches) return [];
-    if (outcomeFilter === 'all') return matches;
     return matches.filter((m) => {
       const p = m.info?.participants?.find((part) => part.puuid === puuid);
+      if (selectedChampionFilter) {
+        if (!p || (p.championName ?? '').toLowerCase() !== selectedChampionFilter.toLowerCase()) {
+          return false;
+        }
+      }
+      if (outcomeFilter === 'all') return true;
       if (!p || p.gameEndedInEarlySurrender) return false;
       return outcomeFilter === 'win' ? Boolean(p.win) : !p.win;
     });
-  }, [matches, outcomeFilter, puuid]);
+  }, [matches, outcomeFilter, puuid, selectedChampionFilter]);
 
   if (!matches || matches.length === 0) {
     return (
@@ -95,27 +115,40 @@ const MatchHistory: React.FC<MatchHistoryProps> = ({
     <div className="mt-5 space-y-4 w-full min-w-0" data-testid="match-history">
       {/* Match Feed Control Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-[#14151a] border border-[#dedee5] dark:border-[#686b82]/25 shadow-[0_4px_24px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.22)]">
-        <div className="inline-flex items-center rounded-xl bg-[#f6f6fa] dark:bg-[#101114] p-0.5 border border-[#dedee5] dark:border-[#686b82]/25">
-          {(
-            [
-              { id: 'all', label: 'All Matches' },
-              { id: 'win', label: 'Victories' },
-              { id: 'loss', label: 'Defeats' },
-            ] as { id: OutcomeFilter; label: string }[]
-          ).map((tab) => (
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex items-center rounded-xl bg-[#f6f6fa] dark:bg-[#101114] p-0.5 border border-[#dedee5] dark:border-[#686b82]/25">
+            {(
+              [
+                { id: 'all', label: 'All Matches' },
+                { id: 'win', label: 'Victories' },
+                { id: 'loss', label: 'Defeats' },
+              ] as { id: OutcomeFilter; label: string }[]
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setOutcomeFilter(tab.id)}
+                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                  outcomeFilter === tab.id
+                    ? 'bg-[#7132f5] text-white shadow-xs'
+                    : 'text-[#686b82] dark:text-[#9497a9] hover:text-[#101114] dark:hover:text-white'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {selectedChampionFilter && (
             <button
-              key={tab.id}
               type="button"
-              onClick={() => setOutcomeFilter(tab.id)}
-              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
-                outcomeFilter === tab.id
-                  ? 'bg-[#7132f5] text-white shadow-xs'
-                  : 'text-[#686b82] dark:text-[#9497a9] hover:text-[#101114] dark:hover:text-white'
-              }`}
+              onClick={onClearChampionFilter}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#855bfb]/16 border border-[#5741d8]/40 text-xs font-semibold text-[#7132f5] dark:text-[#a78bfa] hover:bg-[#855bfb]/25 transition-colors"
             >
-              {tab.label}
+              <span>Champion: {selectedChampionFilter}</span>
+              <span aria-hidden="true">×</span>
             </button>
-          ))}
+          )}
         </div>
 
         <span className="text-[11px] font-bold text-[#686b82] dark:text-[#9497a9] telemetry-nums">
@@ -298,6 +331,15 @@ const MatchHistory: React.FC<MatchHistoryProps> = ({
                         <ItemList mainItems={mainItems} trinket={p.item6} />
                       </div>
                     )}
+
+                    <div className="pt-1.5 border-t border-[#dedee5] dark:border-[#686b82]/20 flex items-center justify-between text-[10px] font-semibold">
+                      <span className="text-[#686b82] dark:text-[#9497a9]">
+                        {match.info?.gameDuration ? `${Math.round(match.info.gameDuration / 60)}m` : ''}
+                      </span>
+                      <span className={isSelected ? 'text-[#7132f5] dark:text-[#a78bfa]' : 'text-[#686b82] dark:text-[#9497a9]'}>
+                        {isSelected ? 'Hide Scoreboard ▴' : 'Scoreboard ▾'}
+                      </span>
+                    </div>
                   </div>
                 </div>
               );
@@ -305,7 +347,22 @@ const MatchHistory: React.FC<MatchHistoryProps> = ({
           </div>
 
           {expandedShelfMatch && (
-            <div className="mt-3 rounded-xl overflow-hidden border border-[#7132f5]/40 bg-white dark:bg-[#14151a]">
+            <div
+              data-testid="expanded-shelf-scoreboard"
+              className="mt-3 rounded-xl overflow-hidden border border-[#7132f5]/50 bg-white dark:bg-[#14151a] shadow-[0_6px_28px_rgba(113,50,245,0.12)]"
+            >
+              <div className="flex items-center justify-between px-4 py-2 bg-[#f6f6fa] dark:bg-[#101114] border-b border-[#dedee5] dark:border-[#686b82]/25">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#7132f5] dark:text-[#a78bfa]">
+                  Match Scoreboard &amp; Details
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setExpandedShelfMatchId(null)}
+                  className="text-xs font-semibold text-[#686b82] dark:text-[#9497a9] hover:text-[#101114] dark:hover:text-white px-2 py-0.5 rounded-md hover:bg-[#855bfb]/10 transition-colors"
+                >
+                  Close ✕
+                </button>
+              </div>
               <MatchDetails
                 match={expandedShelfMatch}
                 puuid={puuid}

@@ -40,6 +40,9 @@ const SearchPage: React.FC = () => {
   const [showRecent, setShowRecent] = useState(false);
   const [showFullProfile, setShowFullProfile] = useState(false);
   const [showLongSearchMessage, setShowLongSearchMessage] = useState(false);
+  const [selectedChampion, setSelectedChampion] = useState<string | null>(null);
+  const [externalExpandedMatchId, setExternalExpandedMatchId] = useState<string | null>(null);
+  const [featuredRegionFilter, setFeaturedRegionFilter] = useState<'ALL' | 'EUW1' | 'KR' | 'NA1'>('ALL');
   
   // Pagination State
   const [matches, setMatches] = useState<MatchDto[]>([]);
@@ -99,13 +102,21 @@ const SearchPage: React.FC = () => {
       }, 5000);
 
       const apiData: Omit<SummonerData, 'region' | 'lastUpdated'> = await getSummonerByName(searchRegion, name, tag, signal);
+      if (import.meta.env.DEV && (!apiData || typeof apiData !== 'object' || !('puuid' in apiData))) {
+        const sample = buildSampleSummonerData(name, tag, searchRegion);
+        setSummonerData(sample);
+        setMatches(sample.recentMatches);
+        setPage(1);
+        setHasMore(false);
+        return;
+      }
       const updatedTimestamp = new Date().toISOString();
       const fullData: SummonerData = { ...apiData, region: searchRegion, lastUpdated: updatedTimestamp };
       setSummonerData(fullData);
       setShowFullProfile(false); // Close profile on new search
       
       // Initialize matches and pagination
-      setMatches(fullData.recentMatches);
+      setMatches(fullData.recentMatches || []);
       setPage(1);
       setHasMore(fullData.recentMatches.length === 20); // If we got a full page, assume there's more
       
@@ -131,6 +142,17 @@ const SearchPage: React.FC = () => {
       if (err instanceof Error && err.message === 'NOT_FOUND') {
         setLastSearchedSummoner('NOT_FOUND');
         setError('NOT_FOUND');
+      } else if (
+        import.meta.env.DEV &&
+        axios.isAxiosError(err) &&
+        (!err.response || err.response.status >= 500)
+      ) {
+        const sample = buildSampleSummonerData(name, tag, searchRegion);
+        setSummonerData(sample);
+        setMatches(sample.recentMatches);
+        setPage(1);
+        setHasMore(false);
+        setError(null);
       } else if (axios.isAxiosError(err)) {
         if (err.response?.status === 504) {
           setError('The Riot API is taking too long to respond. Please try again later.');
@@ -198,6 +220,7 @@ const SearchPage: React.FC = () => {
       setError('Please enter both a summoner name and a tagline.');
       return;
     }
+    setShowRecent(false);
     const urlRegion = toUrlRegion(searchRegion);
     navigate(`/profile/${urlRegion}/${encodeURIComponent(name)}-${encodeURIComponent(tag)}`);
   }, [navigate]);
@@ -611,78 +634,156 @@ const SearchPage: React.FC = () => {
         <div className="mt-8 w-full max-w-7xl min-w-0">
           {renderError()}
           {!loading && !summonerData && !error && !starredProfile && (
-            <section className="w-full max-w-5xl mx-auto" aria-label="Featured Players" data-testid="featured-players">
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                <div>
-                  <h2 className="text-base font-bold text-[#101114] dark:text-white tracking-tight">
-                    Featured Players
-                  </h2>
-                  <p className="text-xs text-[#686b82] dark:text-[#9497a9]">
-                    Click any player card to inspect their ranked stats and recent games
-                  </p>
+            <div className="w-full max-w-5xl mx-auto space-y-6">
+              {/* Recent Searches Clickable Strip */}
+              {recentSearches.length > 0 && (
+                <section aria-label="Recent Searches" data-testid="recent-searches-cards">
+                  <div className="flex items-center justify-between mb-2.5">
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-[#686b82] dark:text-[#9497a9]">
+                      Recent Searches
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={handleClearRecentSearches}
+                      className="text-xs font-semibold text-[#7132f5] dark:text-[#a78bfa] hover:underline focus:outline-none"
+                    >
+                      Clear History
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
+                    {recentSearches.slice(0, 5).map((item, idx) => {
+                      const [rName, rTag] = item.query.split('#');
+                      return (
+                        <button
+                          key={`${item.server}-${item.query}-${idx}`}
+                          type="button"
+                          onClick={() => {
+                            setRegion(item.server);
+                            startSearch(rName || item.query, rTag || '', item.server);
+                          }}
+                          className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-white dark:bg-[#14151a] border border-[#dedee5] dark:border-[#686b82]/30 hover:border-[#7132f5] text-left transition-all shadow-xs group"
+                        >
+                          <div className="min-w-0">
+                            <div className="text-xs font-bold text-[#101114] dark:text-white truncate group-hover:text-[#7132f5] dark:group-hover:text-[#a78bfa]">
+                              {rName}
+                            </div>
+                            <div className="text-[10px] text-[#686b82] dark:text-[#9497a9] telemetry-nums truncate">
+                              #{rTag}
+                            </div>
+                          </div>
+                          <span className="px-1.5 py-0.5 rounded-md bg-[#f6f6fa] dark:bg-[#101114] border border-[#dedee5] dark:border-[#686b82]/25 text-[10px] font-bold text-[#686b82] dark:text-[#9497a9] uppercase telemetry-nums shrink-0">
+                            {item.server.replace(/[0-9]/g, '')}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
+
+              {/* Featured Players Album-Tile Grid */}
+              <section aria-label="Featured Players" data-testid="featured-players">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                  <div>
+                    <h2 className="text-base font-bold text-[#101114] dark:text-white tracking-tight">
+                      Featured Players
+                    </h2>
+                    <p className="text-xs text-[#686b82] dark:text-[#9497a9]">
+                      Click any player card to inspect their ranked stats and recent games
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div className="inline-flex items-center rounded-xl bg-white dark:bg-[#14151a] p-0.5 border border-[#dedee5] dark:border-[#686b82]/30">
+                      {(
+                        [
+                          { id: 'ALL', label: 'All' },
+                          { id: 'EUW1', label: 'EUW' },
+                          { id: 'KR', label: 'KR' },
+                          { id: 'NA1', label: 'NA' },
+                        ] as const
+                      ).map((tab) => (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => setFeaturedRegionFilter(tab.id)}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
+                            featuredRegionFilter === tab.id
+                              ? 'bg-[#7132f5] text-white'
+                              : 'text-[#686b82] dark:text-[#9497a9] hover:text-[#101114] dark:hover:text-white'
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRegion('EUW1');
+                        startSearch('pride', 'persi', 'EUW1');
+                      }}
+                      className="text-xs font-semibold text-[#7132f5] dark:text-[#a78bfa] hover:underline focus:outline-none"
+                    >
+                      Don&apos;t know who to search for? Try pride#persi on EUW
+                    </button>
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRegion('EUW1');
-                    startSearch('pride', 'persi', 'EUW1');
-                  }}
-                  className="text-xs font-semibold text-[#7132f5] dark:text-[#a78bfa] hover:underline focus:outline-none"
-                >
-                  Don&apos;t know who to search for? Try pride#persi on EUW
-                </button>
-              </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-                {FEATURED_PLAYERS.map((player) => (
-                  <button
-                    key={`${player.region}-${player.gameName}-${player.tagLine}`}
-                    type="button"
-                    onClick={() => {
-                      setRegion(player.region);
-                      startSearch(player.gameName, player.tagLine, player.region);
-                    }}
-                    className="group relative aspect-square rounded-2xl overflow-hidden bg-[#14151a] border border-[#dedee5] dark:border-[#686b82]/30 hover:border-[#7132f5] transition-all duration-200 text-left shadow-[0_4px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_6px_28px_rgba(0,0,0,0.35)] hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#7132f5]"
-                  >
-                    <img
-                      src={`https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${player.champion}_0.jpg`}
-                      alt={`${player.gameName} — ${player.champion}`}
-                      loading="lazy"
-                      className="absolute inset-0 w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#101114] via-[#101114]/55 to-transparent" />
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+                  {FEATURED_PLAYERS.filter(
+                    (p) => featuredRegionFilter === 'ALL' || p.region === featuredRegionFilter
+                  ).map((player) => (
+                    <button
+                      key={`${player.region}-${player.gameName}-${player.tagLine}`}
+                      type="button"
+                      onClick={() => {
+                        setRegion(player.region);
+                        startSearch(player.gameName, player.tagLine, player.region);
+                      }}
+                      className="group relative aspect-square rounded-2xl overflow-hidden bg-[#14151a] border border-[#dedee5] dark:border-[#686b82]/30 hover:border-[#7132f5] transition-all duration-200 text-left shadow-[0_4px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_6px_28px_rgba(0,0,0,0.35)] hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#7132f5]"
+                    >
+                      <img
+                        src={`https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${player.champion}_0.jpg`}
+                        alt={`${player.gameName} — ${player.champion}`}
+                        loading="lazy"
+                        className="absolute inset-0 w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#101114] via-[#101114]/55 to-transparent" />
 
-                    {/* Top Region + Role Pill */}
-                    <div className="relative z-10 p-3 flex items-center justify-between">
-                      <span className="px-2 py-0.5 rounded-md bg-[#101114]/80 border border-[#686b82]/35 text-[10px] font-bold text-[#f4f5f8] uppercase tracking-wider backdrop-blur-sm telemetry-nums">
-                        {player.regionLabel}
-                      </span>
-                      <span className="px-2 py-0.5 rounded-md bg-[#7132f5]/85 text-[10px] font-bold text-white uppercase tracking-wider backdrop-blur-sm">
-                        {player.role}
-                      </span>
-                    </div>
-
-                    {/* Bottom Player Info */}
-                    <div className="absolute inset-x-0 bottom-0 z-10 p-3.5">
-                      <div className="text-base font-bold text-white leading-tight truncate group-hover:text-[#b99eff] transition-colors">
-                        {player.gameName}
-                        <span className="text-xs font-medium text-[#9497a9] ml-1 telemetry-nums">
-                          #{player.tagLine}
+                      {/* Top Region + Role Pill */}
+                      <div className="relative z-10 p-3 flex items-center justify-between">
+                        <span className="px-2 py-0.5 rounded-md bg-[#101114]/80 border border-[#686b82]/35 text-[10px] font-bold text-[#f4f5f8] uppercase tracking-wider backdrop-blur-sm telemetry-nums">
+                          {player.regionLabel}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md bg-[#7132f5]/85 text-[10px] font-bold text-white uppercase tracking-wider backdrop-blur-sm">
+                          {player.role}
                         </span>
                       </div>
-                      <div className="mt-1 flex items-center justify-between text-[11px] telemetry-nums">
-                        <span className="font-semibold text-[#d4d6e2]">
-                          {player.tier} · {player.lp} LP
-                        </span>
-                        <span className="font-bold text-[#34d399]">
-                          {player.winRate}%
-                        </span>
+
+                      {/* Bottom Player Info */}
+                      <div className="absolute inset-x-0 bottom-0 z-10 p-3.5">
+                        <div className="text-base font-bold text-white leading-tight truncate group-hover:text-[#b99eff] transition-colors">
+                          {player.gameName}
+                          <span className="text-xs font-medium text-[#9497a9] ml-1 telemetry-nums">
+                            #{player.tagLine}
+                          </span>
+                        </div>
+                        <div className="mt-1 flex items-center justify-between text-[11px] telemetry-nums">
+                          <span className="font-semibold text-[#d4d6e2]">
+                            {player.tier} · {player.lp} LP
+                          </span>
+                          <span className="font-bold text-[#34d399]">
+                            {player.winRate}%
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </section>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            </div>
           )}
           {loading && renderSkeleton()}
           {loading && showLongSearchMessage && (
@@ -723,6 +824,15 @@ const SearchPage: React.FC = () => {
                 onPlayerClick={handlePlayerClick}
                 onViewProfile={() => setShowFullProfile(true)}
                 showFullProfile={showFullProfile}
+                selectedChampion={selectedChampion}
+                onSelectChampion={(champ) =>
+                  setSelectedChampion((prev) => (prev === champ ? null : champ))
+                }
+                onSelectMatch={(matchId) => {
+                  setSelectedChampion(null);
+                  setExternalExpandedMatchId(matchId);
+                  document.querySelector('[data-testid="match-history"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
               />
             </>
           )}
@@ -735,6 +845,9 @@ const SearchPage: React.FC = () => {
               hasMore={hasMore}
               loadingMore={loadingMore}
               region={summonerData.region}
+              selectedChampionFilter={selectedChampion}
+              onClearChampionFilter={() => setSelectedChampion(null)}
+              externalExpandedMatchId={externalExpandedMatchId}
             />
           )}
         </div>

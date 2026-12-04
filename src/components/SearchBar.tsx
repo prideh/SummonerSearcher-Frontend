@@ -123,7 +123,13 @@ const SearchBar: React.FC<SearchBarProps> = ({
             onBlur={() => {
               setShowRecent(false);
             }}
-            onKeyDown={handleKeyDown}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                setShowRecent(false);
+                inputRef.current?.blur();
+              }
+              handleKeyDown(e);
+            }}
             className="w-full h-full bg-transparent border-none pl-3 pr-4 py-2.5 text-sm sm:text-base font-medium text-[#101114] dark:text-white placeholder-[#9497a9] dark:placeholder-[#686b82] focus:ring-0 focus:outline-none rounded-full"
           />
           <button

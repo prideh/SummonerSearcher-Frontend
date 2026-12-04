@@ -24,7 +24,7 @@ export const fetchAutocompleteSuggestions = async (
     const response = await apiClient.get<AutocompletePlayerDto[]>(`/search/autocomplete`, {
       params: { query }
     });
-    return response.data;
+    return Array.isArray(response.data) ? response.data : [];
   } catch (error) {
     console.error('Failed to fetch autocomplete suggestions:', error);
     return [];

@@ -154,6 +154,12 @@ interface SummonerInfoProps {
   onToggleStar?: () => void;
   /** Optional finite wait ceiling (ms) for in-flight timeline preparation before sending the first coach prompt. */
   coachPrepAwaitTimeoutMs?: number;
+  /** Currently selected champion filter, if any. */
+  selectedChampion?: string | null;
+  /** Callback when a champion card is clicked to filter matches. */
+  onSelectChampion?: (championName: string) => void;
+  /** Callback when a recent match mini-card is clicked. */
+  onSelectMatch?: (matchId: string) => void;
 }
 
 /**
@@ -173,6 +179,9 @@ const SummonerInfo: React.FC<SummonerInfoProps> = ({
   isStarred: isStarredProp,
   onToggleStar,
   coachPrepAwaitTimeoutMs = DEFAULT_COACH_PREP_AWAIT_TIMEOUT_MS,
+  selectedChampion,
+  onSelectChampion,
+  onSelectMatch,
 }) => {
   const [timeAgo, ref] = useTimeAgo(new Date(summonerData.lastUpdated).getTime());
   const CDN_URL = useDataDragonStore(state => state.cdnUrl);
@@ -1042,7 +1051,7 @@ const SummonerInfo: React.FC<SummonerInfoProps> = ({
       <div
         ref={ref}
         data-testid="sticky-player-header"
-        className="sticky top-0 z-30 relative overflow-hidden bg-white/95 dark:bg-[#14151a]/95 backdrop-blur-md border border-[#dedee5] dark:border-[#686b82]/30 rounded-xl shadow-[0_4px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_8px_28px_rgba(0,0,0,0.45)]"
+        className="sticky top-0 z-30 relative overflow-hidden bg-white dark:bg-[#14151a] border border-[#dedee5] dark:border-[#686b82]/35 rounded-xl shadow-[0_4px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.6)]"
       >
         {/* Top Kraken Purple Accent Line */}
         <div className="h-0.5 w-full bg-gradient-to-r from-[#7132f5] via-[#9b72ff] to-transparent" />
@@ -1233,6 +1242,9 @@ const SummonerInfo: React.FC<SummonerInfoProps> = ({
           rankedData={summonerData.soloQueueRank}
           summonerData={summonerData}
           matches={visibleMatches}
+          selectedChampion={selectedChampion}
+          onSelectChampion={onSelectChampion}
+          onSelectMatch={onSelectMatch}
         />
       ) : (
         <p className="text-center text-[#686b82] dark:text-[#9497a9] mt-4 text-sm">
