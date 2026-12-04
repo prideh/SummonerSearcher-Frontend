@@ -221,10 +221,20 @@ const Navbar: React.FC = () => {
           </div>
 
           {/* Mobile menu button */}
-          <div className="flex md:hidden">
+          <div className="flex md:hidden items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent('open-command-palette'))}
+              className="inline-flex items-center justify-center p-2.5 rounded-xl border border-kraken-border bg-kraken-surface text-kraken-muted hover:text-kraken-text hover:border-kraken-purple/50 transition-colors"
+              aria-label="Quick Search"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 105.65 5.65a7.5 7.5 0 0010.6 10.6z" />
+              </svg>
+            </button>
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className="inline-flex items-center justify-center p-2 rounded-md text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 focus:outline-none"
+              className="inline-flex items-center justify-center p-2.5 rounded-xl text-kraken-muted hover:text-kraken-text hover:bg-kraken-elevated focus:outline-none transition-colors"
             >
               <span className="sr-only">Open main menu</span>
               {isOpen ? (
@@ -242,17 +252,17 @@ const Navbar: React.FC = () => {
       </div>
 
       {/* Mobile Menu */}
-      <div className={`${isOpen ? 'block' : 'hidden'} md:hidden bg-white/95 dark:bg-[#0f172a]/95 backdrop-blur-xl border-b border-gray-200 dark:border-blue-900/30`}>
-        <div className="px-2 pt-2 pb-3 space-y-1">
+      <div className={`${isOpen ? 'block' : 'hidden'} md:hidden bg-kraken-surface/98 backdrop-blur-xl border-b border-kraken-border`}>
+        <div className="px-3 pt-2 pb-4 space-y-1">
           {navLinks.map((item) => (
             <Link
               key={item.name}
               to={item.path}
               onClick={() => setIsOpen(false)}
-              className={`block px-3 py-2 rounded-md text-base font-medium ${
+              className={`block px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
                 isActive(item.path)
-                  ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-cyan-400'
-                  : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white'
+                  ? 'bg-kraken-purple-subtle text-kraken-purple-text border border-kraken-purple-border'
+                  : 'text-kraken-muted hover:bg-kraken-elevated hover:text-kraken-text'
               }`}
             >
               {item.name}
@@ -264,33 +274,34 @@ const Navbar: React.FC = () => {
               key={item.name}
               to={item.path}
               onClick={() => setIsOpen(false)}
-              className={`block px-3 py-2 rounded-md text-base font-medium ${
+              className={`block px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
                 isActive(item.path)
-                  ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-cyan-400'
-                  : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white'
+                  ? 'bg-kraken-purple-subtle text-kraken-purple-text border border-kraken-purple-border'
+                  : 'text-kraken-muted hover:bg-kraken-elevated hover:text-kraken-text'
               }`}
             >
               {item.name}
             </Link>
           ))}
 
-          <div className="pt-4 pb-2 border-t border-gray-200 dark:border-gray-700 mt-2">
+          <div className="pt-3 pb-1 border-t border-kraken-border mt-2">
             {username ? (
               <>
-                <div className="flex items-center justify-between px-3">
-                  <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                <div className="flex items-center justify-between px-3 py-1">
+                  <span className="text-sm font-semibold text-kraken-text">
                     {username}
                   </span>
                   <button
                     onClick={handleThemeToggle}
-                    className="p-2 rounded-full text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800"
+                    aria-label="Toggle Dark Mode"
+                    className="p-2.5 rounded-xl border border-kraken-border bg-kraken-elevated text-kraken-text hover:border-kraken-purple/50 transition-colors"
                   >
                    {isDarkMode ? (
-                      <svg className="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                      <svg className="w-5 h-5 text-kraken-purple-text" fill="currentColor" viewBox="0 0 20 20">
                         <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
                       </svg>
                     ) : (
-                      <svg className="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                      <svg className="w-5 h-5 text-kraken-purple" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.707.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm-.707 10.607a1 1 0 010-1.414l.707-.707a1 1 0 111.414 1.414l-.707.707a1 1 0 01-1.414 0zM3 11a1 1 0 100-2H2a1 1 0 100 2h1z" clipRule="evenodd" />
                       </svg>
                     )}
@@ -302,27 +313,34 @@ const Navbar: React.FC = () => {
                     setIsOpen(false);
                     navigate('/search');
                   }}
-                  className="mt-3 w-full text-left px-3 py-2 text-base font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md"
+                  className="mt-2 w-full text-left px-3 py-2.5 text-sm font-semibold text-rose-500 hover:bg-rose-500/10 rounded-xl transition-colors"
                 >
                   Logout
                 </button>
               </>
             ) : (
-              <div className="space-y-2 px-3">
-                 <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm text-gray-500 dark:text-gray-400">Theme</span>
+              <div className="space-y-2.5 px-1">
+                 <div className="flex items-center justify-between px-2">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-kraken-muted">Theme</span>
                     <button
                     onClick={handleThemeToggle}
-                    className="p-2 rounded-full text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800"
+                    aria-label="Toggle Dark Mode"
+                    className="flex items-center gap-2 px-3 py-2 rounded-xl border border-kraken-border bg-kraken-elevated text-xs font-semibold text-kraken-text"
                   >
                    {isDarkMode ? (
-                      <svg className="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
-                      </svg>
+                      <>
+                        <svg className="w-4 h-4 text-kraken-purple-text" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
+                        </svg>
+                        <span>Dark</span>
+                      </>
                     ) : (
-                      <svg className="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.707.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm-.707 10.607a1 1 0 010-1.414l.707-.707a1 1 0 111.414 1.414l-.707.707a1 1 0 01-1.414 0zM3 11a1 1 0 100-2H2a1 1 0 100 2h1z" clipRule="evenodd" />
-                      </svg>
+                      <>
+                        <svg className="w-4 h-4 text-kraken-purple" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.707.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm-.707 10.607a1 1 0 010-1.414l.707-.707a1 1 0 111.414 1.414l-.707.707a1 1 0 01-1.414 0zM3 11a1 1 0 100-2H2a1 1 0 100 2h1z" clipRule="evenodd" />
+                        </svg>
+                        <span>Light</span>
+                      </>
                     )}
                   </button>
                  </div>
@@ -331,7 +349,7 @@ const Navbar: React.FC = () => {
                     openAuthModal('login');
                     setIsOpen(false);
                   }}
-                  className="block w-full text-center px-4 py-2 text-base font-medium text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg transition-colors"
+                  className="block w-full text-center px-4 py-2.5 text-sm font-semibold text-kraken-purple-text border border-kraken-purple-border bg-kraken-purple-subtle hover:bg-kraken-purple/20 rounded-xl transition-colors"
                 >
                   Login
                 </button>
@@ -340,7 +358,7 @@ const Navbar: React.FC = () => {
                     openAuthModal('register');
                     setIsOpen(false);
                   }}
-                  className="block w-full text-center px-4 py-2 text-base font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors shadow-sm"
+                  className="block w-full text-center px-4 py-2.5 text-sm font-semibold text-white bg-kraken-purple hover:bg-kraken-purple-hover rounded-xl transition-colors shadow-xs"
                 >
                   Register
                 </button>

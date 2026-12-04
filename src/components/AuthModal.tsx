@@ -34,23 +34,26 @@ const AuthModal: React.FC = () => {
   const maxWidthClass = view === 'register' ? 'max-w-2xl' : 'max-w-md';
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-fade-in">
+    <div
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-4 animate-fade-in"
+      onClick={closeAuthModal}
+    >
       <div 
-        className={`bg-white dark:bg-gray-900 w-full ${maxWidthClass} rounded-xl shadow-2xl overflow-hidden border border-gray-200 dark:border-gray-800 relative transition-all duration-300 ease-in-out`}
+        className={`bg-kraken-surface w-full ${maxWidthClass} max-h-[90vh] overflow-y-auto rounded-2xl shadow-[var(--kraken-shadow-elevated)] border border-kraken-border relative transition-all duration-300 ease-in-out`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
         <button 
           onClick={closeAuthModal}
-          className="absolute top-4 right-4 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors z-10"
+          className="absolute top-3.5 right-3.5 p-1.5 rounded-lg text-kraken-muted hover:text-kraken-text hover:bg-kraken-elevated transition-colors z-10"
           aria-label="Close"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
 
-        <div className="p-1">
+        <div className="p-2 sm:p-3">
           {view === 'login' ? (
             <LoginForm 
               onSuccess={closeAuthModal}

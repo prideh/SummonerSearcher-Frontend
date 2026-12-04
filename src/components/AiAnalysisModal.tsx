@@ -396,23 +396,23 @@ const AiAnalysisModal: React.FC<AiAnalysisModalProps> = ({
   const modalContent = (
     <div
       data-testid="ai-coach-modal-backdrop"
-      className="fixed inset-0 z-[70] flex items-stretch justify-end bg-slate-950/55 dark:bg-black/65 backdrop-blur-xs transition-all"
+      className="fixed inset-0 z-[70] flex items-stretch justify-end bg-black/70 backdrop-blur-xs transition-all"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
         data-testid="ai-coach-modal-dialog"
-        className="bg-white/98 dark:bg-[#0d1322]/98 backdrop-blur-xl w-full max-w-2xl h-[100dvh] max-h-[100dvh] min-h-0 shadow-2xl flex flex-col overflow-hidden border-l border-slate-200 dark:border-slate-800"
+        className="bg-kraken-surface backdrop-blur-xl w-full max-w-2xl h-[100dvh] max-h-[100dvh] min-h-0 shadow-[var(--kraken-shadow-elevated)] flex flex-col overflow-hidden border-l border-kraken-border"
       >
         {/* Header */}
         <div
           data-testid="ai-coach-modal-header"
-          className="px-2.5 py-2 sm:px-5 sm:py-3.5 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center gap-1.5 sm:gap-2 shrink-0 min-w-0 bg-slate-50/70 dark:bg-[#090d16]/70"
+          className="px-2.5 py-2 sm:px-5 sm:py-3.5 border-b border-kraken-border flex justify-between items-center gap-1.5 sm:gap-2 shrink-0 min-w-0 bg-kraken-elevated"
         >
-          <h2 className="text-xs sm:text-lg font-bold text-gray-800 dark:text-gray-100 flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1">
-            <div className="w-6 h-6 sm:w-9 sm:h-9 rounded-full bg-white dark:bg-slate-900 border border-gray-200 dark:border-cyan-500/30 flex items-center justify-center shadow-sm p-1 sm:p-1.5 overflow-hidden shrink-0">
-              <img src="/lol.svg" alt="AI Coach" className="w-full h-full object-contain invert dark:invert-0 brightness-150 grayscale opacity-90 transition-all dark:opacity-100 dark:brightness-100 dark:grayscale-0" />
+          <h2 className="text-xs sm:text-base font-bold text-kraken-text flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1">
+            <div className="w-6 h-6 sm:w-9 sm:h-9 rounded-xl bg-kraken-purple border border-kraken-purple-dark flex items-center justify-center shadow-xs p-1 sm:p-1.5 overflow-hidden shrink-0">
+              <img src="/lol.svg" alt="AI Coach" className="w-full h-full object-contain brightness-0 invert" />
             </div>
             <span className="truncate">AI Coach: {summonerName}</span>
           </h2>
@@ -423,10 +423,10 @@ const AiAnalysisModal: React.FC<AiAnalysisModalProps> = ({
               aria-expanded={showEvidenceDrawer}
               aria-controls="ai-coach-evidence-drawer"
               onClick={() => setShowEvidenceDrawer(prev => !prev)}
-              className={`text-[11px] sm:text-xs font-semibold px-2 py-1 sm:px-3 sm:py-1.5 rounded-full border transition-colors whitespace-nowrap ${
+              className={`text-[11px] sm:text-xs font-semibold px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl border transition-colors whitespace-nowrap ${
                 showEvidenceDrawer
-                  ? 'bg-indigo-600 text-white border-indigo-500'
-                  : 'text-indigo-700 dark:text-indigo-300 border-indigo-300 dark:border-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-950/50'
+                  ? 'bg-kraken-purple text-white border-kraken-purple'
+                  : 'text-kraken-purple-text border-kraken-purple-border bg-kraken-purple-subtle hover:bg-kraken-purple/25'
               }`}
             >
               {showEvidenceDrawer ? 'Hide Evidence' : 'Show Evidence'}
@@ -434,7 +434,7 @@ const AiAnalysisModal: React.FC<AiAnalysisModalProps> = ({
             <button
               type="button"
               onClick={handleClearChat}
-              className="text-[11px] sm:text-xs text-gray-400 hover:text-gray-800 dark:hover:text-white transition-colors px-2 py-1 sm:px-3 sm:py-1.5 rounded-full border border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-500 whitespace-nowrap"
+              className="text-[11px] sm:text-xs text-kraken-muted hover:text-kraken-text transition-colors px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl border border-kraken-border hover:border-kraken-border-strong whitespace-nowrap"
             >
               Clear Chat
             </button>
@@ -443,9 +443,9 @@ const AiAnalysisModal: React.FC<AiAnalysisModalProps> = ({
               data-testid="ai-coach-close-button"
               aria-label="Close AI Coach"
               onClick={onClose}
-              className="text-gray-400 hover:text-gray-800 dark:hover:text-white transition-colors p-1 shrink-0"
+              className="text-kraken-muted hover:text-kraken-text hover:bg-kraken-hover rounded-lg transition-colors p-1.5 shrink-0"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
@@ -457,17 +457,17 @@ const AiAnalysisModal: React.FC<AiAnalysisModalProps> = ({
           <div
             id="ai-coach-evidence-drawer"
             data-testid="ai-coach-evidence-drawer"
-            className="px-2 py-1.5 sm:px-5 sm:py-3 bg-slate-50/95 dark:bg-slate-950/90 border-b border-indigo-200/70 dark:border-indigo-900/60 max-h-[42dvh] sm:max-h-[44dvh] min-h-0 shrink overflow-y-auto overscroll-contain text-xs space-y-1.5"
+            className="px-2.5 py-2 sm:px-5 sm:py-3 bg-kraken-bg/90 border-b border-kraken-purple-border/40 max-h-[42dvh] sm:max-h-[44dvh] min-h-0 shrink overflow-y-auto overscroll-contain text-xs space-y-1.5"
           >
             <div className="flex flex-wrap items-center justify-between gap-1">
-              <span className="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-100">
+              <span className="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-kraken-text">
                 What Your Coach Sees (Observed Stats &amp; Guardrails)
               </span>
               <div className="flex flex-wrap gap-1">
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-kraken-green/15 text-kraken-green border border-kraken-green/30">
                   Observed: {context.totalGamesAnalyzed || 0} matches · {timelineBadgeLabel}
                 </span>
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
+                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-kraken-amber/15 text-kraken-amber border border-kraken-amber/30">
                   Guardrails: Target &ne; missed CS · No guessed wave states
                 </span>
               </div>
@@ -485,11 +485,11 @@ const AiAnalysisModal: React.FC<AiAnalysisModalProps> = ({
               />
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 telemetry-nums">
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-2">
-                  <div className="text-[10px] font-extrabold uppercase text-slate-500 dark:text-slate-400">
+                <div className="bg-kraken-surface border border-kraken-border rounded-lg p-2">
+                  <div className="text-[10px] font-extrabold uppercase text-kraken-muted">
                     Early 10m Lane CS
                   </div>
-                  <div className="mt-0.5 text-slate-800 dark:text-slate-100 font-semibold">
+                  <div className="mt-0.5 text-kraken-text font-semibold">
                     {avgLaneCs10
                       ? `Avg ${avgLaneCs10.avgActual} CS (${avgLaneCs10.matchCount}G) · ${
                           avgLaneCs10.avgTarget !== null && avgLaneCs10.avgTarget !== undefined
@@ -500,57 +500,57 @@ const AiAnalysisModal: React.FC<AiAnalysisModalProps> = ({
                         }`
                       : 'No eligible laner games'}
                   </div>
-                  <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                  <div className="text-[10px] text-kraken-muted">
                     {missingCs10 > 0 ? `${missingCs10}G short/missing excl. · ` : ''}Role target &ne; missed CS
                   </div>
                 </div>
 
                 {imp && (
                   <>
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-2">
-                      <div className="text-[10px] font-extrabold uppercase text-slate-500 dark:text-slate-400">
+                    <div className="bg-kraken-surface border border-kraken-border rounded-lg p-2">
+                      <div className="text-[10px] font-extrabold uppercase text-kraken-muted">
                         1. Mid &amp; Late CS/m
                       </div>
-                      <div className="mt-0.5 text-slate-800 dark:text-slate-100 font-semibold">
+                      <div className="mt-0.5 text-kraken-text font-semibold">
                         10–20m: {imp.phaseFarming?.min10To20?.avgTotalCsPerMin ?? 'Unavailable'}/m ({imp.phaseFarming?.min10To20?.eligibleGames ?? 0}G)
                       </div>
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                      <div className="text-[10px] text-kraken-muted">
                         20m+: {imp.phaseFarming?.min20ToEnd?.avgTotalCsPerMin ?? 'Unavailable'}/m ({imp.phaseFarming?.min20ToEnd?.eligibleGames ?? 0}G) · Short games excluded
                       </div>
                     </div>
 
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-2">
-                      <div className="text-[10px] font-extrabold uppercase text-slate-500 dark:text-slate-400">
+                    <div className="bg-kraken-surface border border-kraken-border rounded-lg p-2">
+                      <div className="text-[10px] font-extrabold uppercase text-kraken-muted">
                         2. 10m &amp; 20m Lane Leads
                       </div>
-                      <div className="mt-0.5 text-slate-800 dark:text-slate-100 font-semibold">
+                      <div className="mt-0.5 text-kraken-text font-semibold">
                         @10m: {imp.leadRetention?.avgGoldLeadAt10 ?? 'Unavailable'}g ({imp.leadRetention?.eligibleGamesAt10 ?? 0}G) · @20m: {imp.leadRetention?.avgGoldLeadAt20 ?? 'Unavailable'}g ({imp.leadRetention?.eligibleGamesAt20 ?? 0}G)
                       </div>
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                      <div className="text-[10px] text-kraken-muted">
                         10–20m events are timing context, not proof of a throw
                       </div>
                     </div>
 
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-2">
-                      <div className="text-[10px] font-extrabold uppercase text-slate-500 dark:text-slate-400">
+                    <div className="bg-kraken-surface border border-kraken-border rounded-lg p-2">
+                      <div className="text-[10px] font-extrabold uppercase text-kraken-muted">
                         3. Death Cost &amp; 4. Unspent Gold
                       </div>
-                      <div className="mt-0.5 text-slate-800 dark:text-slate-100 font-semibold">
+                      <div className="mt-0.5 text-kraken-text font-semibold">
                         Dead: {imp.deathCost?.avgTimeSpentDeadSeconds ?? 'Unavailable'}s/g ({imp.deathCost?.eligibleTimeDeadGames ?? 0}G) · Bounty: {imp.deathCost?.bounty?.totalCombinedBountyGold ?? 'Unavailable'}g
                       </div>
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                      <div className="text-[10px] text-kraken-muted">
                         Unspent med: {imp.unspentGold?.medianCurrentGold ?? 'Unavailable'}g ({imp.unspentGold?.sampleCount ?? 0} 1m checks, neutral)
                       </div>
                     </div>
 
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-2 sm:col-span-2">
-                      <div className="text-[10px] font-extrabold uppercase text-slate-500 dark:text-slate-400">
+                    <div className="bg-kraken-surface border border-kraken-border rounded-lg p-2 sm:col-span-2">
+                      <div className="text-[10px] font-extrabold uppercase text-kraken-muted">
                         5. Objectives ({imp.teamObjectives?.eligibleTeamObjectiveGames ?? 0}G)
                       </div>
-                      <div className="mt-0.5 text-slate-800 dark:text-slate-100 font-semibold">
+                      <div className="mt-0.5 text-kraken-text font-semibold">
                         Towers: {imp.teamObjectives?.tower?.teamAvg ?? '—'} vs {imp.teamObjectives?.tower?.enemyAvg ?? '—'} · Dragons: {imp.teamObjectives?.dragon?.teamAvg ?? '—'} vs {imp.teamObjectives?.dragon?.enemyAvg ?? '—'}
                       </div>
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                      <div className="text-[10px] text-kraken-muted">
                         5v5 team totals kept separate from personal takedowns; missing stats stay Unavailable
                       </div>
                     </div>
@@ -565,7 +565,7 @@ const AiAnalysisModal: React.FC<AiAnalysisModalProps> = ({
         <div
           ref={chatScrollRef}
           data-testid="ai-coach-chat-scroll"
-          className="flex-1 min-h-[5.5rem] overflow-y-auto overscroll-contain p-3 sm:p-5 space-y-3 sm:space-y-6 bg-transparent"
+          className="flex-1 min-h-[5.5rem] overflow-y-auto overscroll-contain p-3 sm:p-5 space-y-3 sm:space-y-5 bg-transparent"
         >
           {messages.map((msg, index) => (
             <div 
@@ -573,43 +573,43 @@ const AiAnalysisModal: React.FC<AiAnalysisModalProps> = ({
               className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'} animate-fade-in-up`}
             >
               <div className={`flex max-w-[92%] sm:max-w-[85%] ${msg.role === 'user' ? 'flex-row-reverse' : 'flex-row'} items-end gap-2 sm:gap-3`}>
-                <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-full flex items-center justify-center shrink-0 shadow-sm overflow-hidden ${
+                <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center shrink-0 shadow-xs overflow-hidden ${
                   msg.role === 'user' 
-                    ? 'bg-cyan-600' 
-                    : 'bg-white dark:bg-slate-900 border border-gray-200 dark:border-cyan-500/30 p-1 sm:p-1.5'
+                    ? 'bg-kraken-purple' 
+                    : 'bg-kraken-elevated border border-kraken-purple-border p-1 sm:p-1.5'
                 }`}>
                   {msg.role === 'user' ? (
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 sm:h-5 sm:w-5 text-white" viewBox="0 0 20 20" fill="currentColor">
                       <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
                     </svg>
                   ) : (
-                    <img src="/lol.svg" alt="AI Coach" className="w-full h-full object-contain invert dark:invert-0 brightness-150 grayscale opacity-90 transition-all dark:opacity-100 dark:brightness-100 dark:grayscale-0" />
+                    <img src="/lol.svg" alt="AI Coach" className="w-full h-full object-contain brightness-0 invert dark:brightness-0 dark:invert" />
                   )}
                 </div>
                 <div 
-                  className={`rounded-2xl sm:rounded-3xl px-3.5 py-2.5 sm:px-5 sm:py-3.5 shadow-sm ${
+                  className={`rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-xs ${
                     msg.role === 'user' 
-                      ? 'bg-cyan-600 dark:bg-cyan-600/90 text-white rounded-br-sm' 
-                      : 'bg-gray-100/80 dark:bg-slate-800/80 text-gray-800 dark:text-gray-100 rounded-bl-sm border border-gray-200/50 dark:border-white/5'
+                      ? 'bg-kraken-purple text-white rounded-br-sm' 
+                      : 'bg-kraken-elevated text-kraken-text rounded-bl-sm border border-kraken-border'
                   }`}
                 >
                   {msg.role === 'model' ? (
                     <>
-                      <div className="prose dark:prose-invert prose-sm sm:prose-base max-w-none prose-p:leading-relaxed prose-strong:text-cyan-700 dark:prose-strong:text-cyan-400 prose-strong:font-semibold">
+                      <div className="prose dark:prose-invert prose-sm sm:prose-base max-w-none prose-p:leading-relaxed prose-strong:text-kraken-purple-text prose-strong:font-semibold">
                         <ReactMarkdown>{msg.content}</ReactMarkdown>
                       </div>
                       {/* Feedback buttons */}
                       {msg.interactionId && (
-                        <div className="flex items-center gap-2 mt-3 pt-2 border-t border-gray-200 dark:border-gray-700">
+                        <div className="flex items-center gap-2 mt-3 pt-2 border-t border-kraken-border">
                           {msg.feedback === 'positive' ? (
-                            <span className="text-green-600 dark:text-green-400 text-sm flex items-center gap-1">
+                            <span className="text-kraken-green text-xs sm:text-sm flex items-center gap-1 font-medium">
                               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                               </svg>
                               Helpful
                             </span>
                           ) : msg.feedback === 'negative' ? (
-                            <span className="text-red-600 dark:text-red-400 text-sm flex items-center gap-1">
+                            <span className="text-rose-400 text-xs sm:text-sm flex items-center gap-1 font-medium">
                               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
                               </svg>
@@ -617,17 +617,17 @@ const AiAnalysisModal: React.FC<AiAnalysisModalProps> = ({
                             </span>
                           ) : (
                             <>
-                              <span className="text-xs text-gray-500 dark:text-gray-400 mr-2">Was this helpful?</span>
+                              <span className="text-xs text-kraken-muted mr-2">Was this helpful?</span>
                               <button
                                 onClick={() => handleFeedback(msg.interactionId, 'positive', msg.timestamp)}
-                                className="text-gray-400 hover:text-green-600 dark:hover:text-green-400 transition-colors p-1 rounded hover:bg-green-50 dark:hover:bg-green-900/20"
+                                className="text-kraken-muted hover:text-kraken-green transition-colors p-1 rounded hover:bg-kraken-green/15"
                                 title="This was helpful"
                               >
                                 👍
                               </button>
                               <button
                                 onClick={() => handleFeedback(msg.interactionId, 'negative', msg.timestamp)}
-                                className="text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-colors p-1 rounded hover:bg-red-50 dark:hover:bg-red-900/20"
+                                className="text-kraken-muted hover:text-rose-400 transition-colors p-1 rounded hover:bg-rose-500/15"
                                 title="This was not helpful"
                               >
                                 👎
@@ -638,7 +638,7 @@ const AiAnalysisModal: React.FC<AiAnalysisModalProps> = ({
                       )}
                     </>
                   ) : (
-                    <p>{msg.content}</p>
+                    <p className="text-sm">{msg.content}</p>
                   )}
                 </div>
               </div>
@@ -647,13 +647,13 @@ const AiAnalysisModal: React.FC<AiAnalysisModalProps> = ({
           {loading && (
             <div className="flex justify-start animate-fade-in-up pb-2">
               <div className="flex max-w-[92%] sm:max-w-[85%] flex-row items-end gap-2 sm:gap-3">
-                <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-white dark:bg-slate-900 border border-gray-200 dark:border-cyan-500/30 flex items-center justify-center shrink-0 shadow-sm p-1 sm:p-1.5 overflow-hidden">
-                  <img src="/lol.svg" alt="AI Coach" className="w-full h-full object-contain invert dark:invert-0 brightness-150 grayscale opacity-90 transition-all dark:opacity-100 dark:brightness-100 dark:grayscale-0" />
+                <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-kraken-elevated border border-kraken-purple-border flex items-center justify-center shrink-0 shadow-xs p-1 sm:p-1.5 overflow-hidden">
+                  <img src="/lol.svg" alt="AI Coach" className="w-full h-full object-contain brightness-0 invert" />
                 </div>
-                <div className="bg-gray-100/80 dark:bg-slate-800/80 px-4 py-3 sm:px-6 sm:py-4 rounded-2xl sm:rounded-3xl rounded-bl-sm border border-gray-200/50 dark:border-white/5 shadow-sm flex items-center gap-1.5 h-[42px] sm:h-[52px]">
-                  <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-cyan-500/60 dark:bg-cyan-400/80 rounded-full typing-dot"></div>
-                  <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-cyan-500/60 dark:bg-cyan-400/80 rounded-full typing-dot"></div>
-                  <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-cyan-500/60 dark:bg-cyan-400/80 rounded-full typing-dot"></div>
+                <div className="bg-kraken-elevated px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl rounded-bl-sm border border-kraken-border shadow-xs flex items-center gap-1.5 h-[42px] sm:h-[48px]">
+                  <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-kraken-purple-text rounded-full typing-dot"></div>
+                  <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-kraken-purple-text rounded-full typing-dot"></div>
+                  <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-kraken-purple-text rounded-full typing-dot"></div>
                 </div>
               </div>
             </div>
@@ -663,14 +663,14 @@ const AiAnalysisModal: React.FC<AiAnalysisModalProps> = ({
 
         {/* Suggested Questions */}
         {suggestions.length > 0 && !loading && (
-          <div className="px-2.5 py-1.5 sm:px-5 sm:py-2.5 bg-transparent border-t border-gray-200/50 dark:border-white/5 shrink-0">
+          <div className="px-2.5 py-2 sm:px-5 sm:py-2.5 bg-transparent border-t border-kraken-border shrink-0">
             <div className="flex overflow-x-auto sm:flex-wrap gap-1.5 sm:gap-2 pb-0.5 scrollbar-hide snap-x">
               {suggestions.map((q, i) => (
                 <button
                   key={i}
                   type="button"
                   onClick={() => handleSendMessage(q)}
-                  className="shrink-0 snap-start px-2.5 py-1 sm:px-3.5 sm:py-1.5 bg-transparent border border-cyan-500/40 dark:border-cyan-400/30 text-cyan-700 dark:text-cyan-300 text-xs sm:text-sm rounded-full hover:bg-cyan-500 hover:text-white dark:hover:bg-cyan-400 dark:hover:text-slate-900 transition-all duration-300 shadow-sm"
+                  className="shrink-0 snap-start px-3 py-1.5 bg-kraken-purple-subtle border border-kraken-purple-border text-kraken-purple-text text-xs font-medium rounded-full hover:bg-kraken-purple hover:text-white transition-colors"
                 >
                   {q}
                 </button>
@@ -682,7 +682,7 @@ const AiAnalysisModal: React.FC<AiAnalysisModalProps> = ({
         {/* Input Area */}
         <div
           data-testid="ai-coach-modal-footer"
-          className="px-2.5 py-2 sm:px-5 sm:py-3.5 border-t border-gray-200/50 dark:border-white/5 bg-white/80 dark:bg-slate-900/80 shrink-0"
+          className="px-2.5 py-2 sm:px-5 sm:py-3.5 border-t border-kraken-border bg-kraken-elevated shrink-0"
         >
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <input
@@ -692,7 +692,7 @@ const AiAnalysisModal: React.FC<AiAnalysisModalProps> = ({
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleSendMessage(input)}
               placeholder="Ask a question about this player..."
-              className="flex-1 min-w-0 bg-white/80 dark:bg-slate-800/80 border border-gray-200/50 dark:border-white/10 rounded-xl sm:rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 dark:text-white placeholder-gray-400 shadow-sm text-xs sm:text-sm transition-all"
+              className="kraken-input flex-1 min-w-0 px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm"
               disabled={loading}
             />
             <button
@@ -701,7 +701,7 @@ const AiAnalysisModal: React.FC<AiAnalysisModalProps> = ({
               aria-label="Send message"
               onClick={() => handleSendMessage(input)}
               disabled={loading || !input.trim()}
-              className="bg-cyan-600 hover:bg-cyan-500 text-white p-2 sm:px-4 sm:py-2.5 rounded-xl sm:rounded-2xl shadow-sm hover:shadow-cyan-500/25 hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none shrink-0 flex items-center justify-center transform active:scale-95"
+              className="kraken-btn-primary p-2.5 sm:px-4 sm:py-2.5 disabled:opacity-50 disabled:cursor-not-allowed shrink-0 flex items-center justify-center"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 sm:h-5 sm:w-5" viewBox="0 0 20 20" fill="currentColor">
                 <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />

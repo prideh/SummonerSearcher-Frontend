@@ -113,39 +113,47 @@ const ResetPasswordForm: React.FC = () => {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-950">
-      <div className="flex flex-col md:flex-row items-center md:items-start space-y-8 md:space-y-0 md:space-x-8 w-full max-w-4xl justify-center px-4">
+    <div className="flex items-center justify-center min-h-screen bg-kraken-bg p-4">
+      <div className="flex flex-col md:flex-row items-center md:items-start gap-6 w-full max-w-4xl justify-center">
         {isTokenValidating ? (
-          <div className="bg-white dark:bg-gray-900 p-6 rounded-lg shadow-md w-full max-w-sm text-center">
-            <h2 className="text-2xl font-bold mb-4 text-gray-800 dark:text-gray-100">Verifying Token...</h2>
-            <svg className="animate-spin h-8 w-8 text-white mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+          <div className="kraken-card p-6 w-full max-w-sm text-center">
+            <h2 className="text-xl font-bold mb-4 text-kraken-text">Verifying Token...</h2>
+            <svg className="animate-spin h-8 w-8 text-kraken-purple mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
           </div>
         ) : (
           <>
-            <form onSubmit={handleSubmit} className="bg-white dark:bg-gray-900 p-6 rounded-lg shadow-md w-full max-w-sm">
-              <h2 className="text-2xl font-bold mb-4 text-gray-800 dark:text-gray-100">Reset Password</h2>
-              {successMessage && <p className="text-green-500 text-sm italic mb-4">{successMessage}</p>}
-              {error && <p className="text-red-500 text-xs italic mb-4">{error}</p>}
+            <form onSubmit={handleSubmit} className="kraken-card p-6 w-full max-w-sm">
+              <h2 className="text-xl font-bold mb-4 text-kraken-text tracking-tight">Reset Password</h2>
+              {successMessage && (
+                <div className="mb-4 px-3 py-2 rounded-lg bg-kraken-green/15 border border-kraken-green/35 text-kraken-green text-xs font-medium">
+                  {successMessage}
+                </div>
+              )}
+              {error && (
+                <div className="mb-4 px-3 py-2 rounded-lg bg-rose-500/15 border border-rose-500/35 text-rose-400 text-xs font-medium">
+                  {error}
+                </div>
+              )}
               
               <div className="mb-4">
-                <label htmlFor="password" className="block text-gray-600 dark:text-gray-400 text-sm font-bold mb-2">New Password</label>
+                <label htmlFor="password" className="block text-kraken-muted text-xs font-bold uppercase tracking-wider mb-1.5">New Password</label>
                 <div className="relative">
-                  <input type={showPassword ? 'text' : 'password'} id="password" value={password} onChange={(e) => setPassword(e.target.value)} className="shadow appearance-none border border-gray-300 dark:border-gray-700 rounded w-full py-2 px-3 bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-300 leading-tight focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 pr-16" required />
-                  <button type="button" onClick={() => setShowPassword(!showPassword)} tabIndex={-1} className="absolute inset-y-0 right-0 pr-3 flex items-center text-sm font-bold text-gray-500 dark:text-gray-400 hover:text-cyan-500 dark:hover:text-cyan-400 focus:outline-none">{showPassword ? 'Hide' : 'Show'}</button>
+                  <input type={showPassword ? 'text' : 'password'} id="password" value={password} onChange={(e) => setPassword(e.target.value)} className="kraken-input w-full py-2.5 px-3 pr-16 text-sm" required />
+                  <button type="button" onClick={() => setShowPassword(!showPassword)} tabIndex={-1} className="absolute inset-y-0 right-0 pr-3 flex items-center text-xs font-bold text-kraken-muted hover:text-kraken-purple-text focus:outline-none">{showPassword ? 'Hide' : 'Show'}</button>
                 </div>
               </div>
     
               <div className="mb-6">
-                <label htmlFor="confirm-password" className="block text-gray-600 dark:text-gray-400 text-sm font-bold mb-2">Confirm New Password</label>
-                <input type={showPassword ? 'text' : 'password'} id="confirm-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="shadow appearance-none border border-gray-300 dark:border-gray-700 rounded w-full py-2 px-3 bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-300 leading-tight focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500" required />
+                <label htmlFor="confirm-password" className="block text-kraken-muted text-xs font-bold uppercase tracking-wider mb-1.5">Confirm New Password</label>
+                <input type={showPassword ? 'text' : 'password'} id="confirm-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="kraken-input w-full py-2.5 px-3 text-sm" required />
               </div>
     
-              <div className="flex items-center justify-between">
-                <button type="submit" disabled={isSubmitting || !token || !!successMessage} className="bg-cyan-600 hover:bg-cyan-700 disabled:bg-cyan-400/50 disabled:cursor-not-allowed text-white font-bold py-2 px-4 rounded focus:shadow-outline flex items-center">
-                  {isSubmitting && <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>}
+              <div className="flex items-center justify-between gap-3">
+                <button type="submit" disabled={isSubmitting || !token || !!successMessage} className="kraken-btn-primary py-2.5 px-4 text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center">
+                  {isSubmitting && <svg className="animate-spin -ml-1 mr-2.5 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>}
                   {isSubmitting ? 'Resetting...' : 'Reset Password'}
                 </button>
-                <Link to="/login" className="inline-block align-baseline font-bold text-sm text-cyan-400 hover:text-cyan-300">Back to Login</Link>
+                <Link to="/login" className="inline-block align-baseline font-bold text-xs text-kraken-purple-text hover:underline">Back to Login</Link>
               </div>
             </form>
             <PasswordRequirements requirements={passwordRequirements} />

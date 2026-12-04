@@ -65,18 +65,26 @@ const StatusPage = () => {
     }
 
     return (
-      <div className="mt-6">
-        <h3 className={`text-2xl font-bold mb-4 ${type === 'Incident' ? 'text-red-400' : 'text-yellow-400'}`}>
-          {type === 'Incident' ? 'Active Incidents' : 'Maintenances'}
+      <div className="mt-6 space-y-3">
+        <h3 className={`text-sm font-bold uppercase tracking-wider ${type === 'Incident' ? 'text-rose-400' : 'text-kraken-amber'}`}>
+          {type === 'Incident' ? 'Active Incidents' : 'Scheduled Maintenances'}
         </h3>
         {updates.map((item, index) => (
-          <div key={`${type}-${index}`} className="bg-gray-900 p-4 rounded-lg mb-4 shadow">
-            <h4 className="text-xl font-semibold text-gray-800 dark:text-white">{item.title}</h4>
-            <div className="text-sm text-gray-500 dark:text-gray-400 capitalize flex items-center space-x-2">
-              {item.severity && <span key="severity">Severity: {item.severity}</span>}
+          <div key={`${type}-${index}`} className="kraken-card p-4 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h4 className="text-base font-bold text-kraken-text">{item.title}</h4>
+              {item.severity && (
+                <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ${
+                  type === 'Incident'
+                    ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
+                    : 'bg-kraken-amber/15 text-kraken-amber border-kraken-amber/30'
+                }`}>
+                  {item.severity}
+                </span>
+              )}
             </div>
-            <p className="text-gray-700 dark:text-gray-300 mt-3">{item.description}</p>
-            <p className="text-xs text-gray-500 dark:text-gray-500 mt-2">Platforms: {item.platforms.join(', ')}</p>
+            <p className="text-xs sm:text-sm text-kraken-secondary leading-relaxed">{item.description}</p>
+            <p className="text-[11px] text-kraken-muted telemetry-nums">Platforms: {item.platforms.join(', ')}</p>
           </div>
         ))}
       </div>
@@ -84,35 +92,101 @@ const StatusPage = () => {
   };
 
   return (
-    <div className="container mx-auto p-4 min-h-screen">
+    <div className="flex-1 w-full bg-kraken-bg text-kraken-text overflow-y-auto">
       <SEO title="Server Status | Summoner Searcher" description="Check live server status, maintenances, and incidents for League of Legends regions." />
-      <h2 className="text-3xl font-bold mb-6 text-center">Riot Games Server Status</h2>
-      <div className="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-4 mb-8">
-        <select value={region} onChange={(e) => setRegion(e.target.value)} aria-label="Select Region" className="p-2 border border-gray-300 dark:border-gray-700 rounded-md bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-500">
-        <option value="EUW1">EUW</option>
-        <option value="NA1">NA</option>
-        <option value="KR">KR</option>
-      </select>
-        <button onClick={handleFetchStatus} disabled={loading} className="bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-2 px-4 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-500 disabled:bg-cyan-400 disabled:cursor-not-allowed">
-        {loading ? 'Loading...' : 'Get Status'}
-      </button>
-      </div>
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-kraken-text tracking-tight">Riot Games Server Status</h1>
+            <p className="text-xs sm:text-sm text-kraken-muted mt-0.5">Live shard availability, active incidents, and maintenance notices</p>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <select
+              value={region}
+              onChange={(e) => setRegion(e.target.value)}
+              aria-label="Select Region"
+              className="kraken-input py-2 px-3 text-xs sm:text-sm font-semibold cursor-pointer"
+            >
+              <option value="EUW1">EUW</option>
+              <option value="NA1">NA</option>
+              <option value="KR">KR</option>
+            </select>
+            <button
+              onClick={handleFetchStatus}
+              disabled={loading}
+              className="kraken-btn-primary py-2 px-4 text-xs sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+            >
+              {loading ? 'Checking...' : 'Get Status'}
+            </button>
+          </div>
+        </div>
 
-      {error && <p className="text-red-500 text-center mb-4">{error}</p>}
+        {/* Clickable Shard Quick-Select Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {[
+            { id: 'EUW1', label: 'EUW', name: 'Europe West' },
+            { id: 'NA1', label: 'NA', name: 'North America' },
+            { id: 'KR', label: 'KR', name: 'Republic of Korea' },
+          ].map((shard) => {
+            const active = region === shard.id;
+            return (
+              <button
+                key={shard.id}
+                type="button"
+                onClick={() => setRegion(shard.id)}
+                className={`kraken-card p-3.5 text-left transition-all flex items-center justify-between ${
+                  active ? 'border-kraken-purple bg-kraken-purple-subtle' : 'hover:border-kraken-border-strong'
+                }`}
+              >
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-wider text-kraken-purple-text telemetry-nums">{shard.label}</div>
+                  <div className="text-sm font-bold text-kraken-text">{shard.name}</div>
+                </div>
+                <span className={`w-2.5 h-2.5 rounded-full ${active ? 'bg-kraken-purple' : 'bg-kraken-border-strong'}`} />
+              </button>
+            );
+          })}
+        </div>
 
-      <div className="max-w-4xl mx-auto">
-        {status && status.incidents.length === 0 && status.maintenances.length === 0 && (
-          <div className="bg-green-800 bg-opacity-50 border border-green-600 text-green-300 px-4 py-3 rounded-lg relative text-center" role="alert">
-            <strong className="font-bold">All good!</strong>
-            <span className="block sm:inline"> No active incidents or maintenances reported for {status.name}.</span>
+        {error && (
+          <div className="kraken-card border-rose-500/40 p-4 text-rose-400 text-sm text-center font-medium">
+            {error}
           </div>
         )}
 
         {status && (
-          <React.Fragment key="incidents">{renderUpdates(status.incidents, 'Incident')}</React.Fragment>
-        )}
-        {status && (
-          <React.Fragment key="maintenances">{renderUpdates(status.maintenances, 'Maintenance')}</React.Fragment>
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 telemetry-nums">
+              <div className="kraken-card p-3.5">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-kraken-muted">Shard</div>
+                <div className="text-base font-bold text-kraken-text mt-0.5">{status.name}</div>
+              </div>
+              <div className="kraken-card p-3.5">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-kraken-muted">Active Incidents</div>
+                <div className={`text-base font-bold mt-0.5 ${status.incidents.length > 0 ? 'text-rose-400' : 'text-kraken-green'}`}>
+                  {status.incidents.length}
+                </div>
+              </div>
+              <div className="kraken-card p-3.5">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-kraken-muted">Maintenances</div>
+                <div className={`text-base font-bold mt-0.5 ${status.maintenances.length > 0 ? 'text-kraken-amber' : 'text-kraken-green'}`}>
+                  {status.maintenances.length}
+                </div>
+              </div>
+            </div>
+
+            {status.incidents.length === 0 && status.maintenances.length === 0 && (
+              <div className="kraken-card border-kraken-green/40 bg-kraken-green/10 px-4 py-4 text-center" role="alert">
+                <strong className="font-bold text-kraken-green">All systems operational.</strong>
+                <span className="text-sm text-kraken-text block sm:inline sm:ml-1">
+                  No active incidents or maintenances reported for {status.name}.
+                </span>
+              </div>
+            )}
+
+            <React.Fragment key="incidents">{renderUpdates(status.incidents, 'Incident')}</React.Fragment>
+            <React.Fragment key="maintenances">{renderUpdates(status.maintenances, 'Maintenance')}</React.Fragment>
+          </div>
         )}
       </div>
       <Footer />

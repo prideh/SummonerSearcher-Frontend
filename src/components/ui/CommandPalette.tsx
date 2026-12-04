@@ -91,16 +91,16 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open: controlled
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-start justify-center pt-16 sm:pt-24 px-4"
+      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-start justify-center pt-16 sm:pt-24 px-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) setIsOpen(false);
       }}
     >
-      <div className="w-full max-w-xl rounded-xl bg-white dark:bg-[#0d1322] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-fade-in-down">
+      <div className="w-full max-w-xl rounded-xl bg-kraken-surface border border-kraken-border shadow-[var(--kraken-shadow-elevated)] overflow-hidden animate-fade-in-down">
         <Command label="Summoner Command Palette" shouldFilter={false} className="w-full">
           {/* Input Header */}
-          <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-200 dark:border-slate-800">
-            <Search className="w-4 h-4 text-sky-600 dark:text-cyan-400 shrink-0" />
+          <div className="flex items-center gap-3 px-4 py-3 border-b border-kraken-border">
+            <Search className="w-4 h-4 text-kraken-purple-text shrink-0" />
             <Command.Input
               value={query}
               onValueChange={setQuery}
@@ -112,21 +112,21 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open: controlled
                   handleDirectSearch(query);
                 }
               }}
-              className="w-full bg-transparent text-sm font-medium text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none"
+              className="w-full bg-transparent text-sm font-medium text-kraken-text placeholder-kraken-muted focus:outline-none"
             />
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-500 dark:text-slate-400 telemetry-nums"
+              className="px-2 py-0.5 rounded bg-kraken-elevated border border-kraken-border text-[11px] font-bold text-kraken-muted telemetry-nums"
             >
               ESC
             </button>
           </div>
 
           {/* Active Shard Switcher Bar */}
-          <div className="px-4 py-2 bg-slate-50 dark:bg-[#090d16] border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-              <Globe className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
+          <div className="px-4 py-2 bg-kraken-elevated border-b border-kraken-border flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-kraken-muted flex items-center gap-1.5">
+              <Globe className="w-3.5 h-3.5 text-kraken-purple-text" />
               Active Shard
             </span>
             <div className="flex items-center gap-1.5 telemetry-nums">
@@ -139,8 +139,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open: controlled
                     onClick={() => setRegion(s.id)}
                     className={`px-2 py-0.5 rounded text-xs font-extrabold transition-colors border ${
                       active
-                        ? 'bg-sky-500/15 dark:bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border-sky-500/30 dark:border-cyan-500/40'
-                        : 'text-slate-500 dark:text-slate-400 border-transparent hover:text-slate-900 dark:hover:text-white'
+                        ? 'bg-kraken-purple-subtle text-kraken-purple-text border-kraken-purple-border'
+                        : 'text-kraken-muted border-transparent hover:text-kraken-text'
                     }`}
                   >
                     {s.label}
@@ -152,10 +152,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open: controlled
 
           <Command.List className="max-h-80 overflow-y-auto p-2 space-y-2">
             {query.includes('#') && (
-              <Command.Group heading="Direct Riot ID Lookup" className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-2 py-1">
+              <Command.Group heading="Direct Riot ID Lookup" className="text-[11px] font-extrabold uppercase tracking-wider text-kraken-muted px-2 py-1">
                 <Command.Item
                   onSelect={() => handleDirectSearch(query)}
-                  className="flex items-center justify-between px-3 py-2.5 rounded-lg cursor-pointer bg-sky-500/10 dark:bg-cyan-500/10 text-sky-700 dark:text-cyan-300 border border-sky-500/25 dark:border-cyan-500/25 mt-1"
+                  className="flex items-center justify-between px-3 py-2.5 rounded-lg cursor-pointer bg-kraken-purple-subtle text-kraken-purple-text border border-kraken-purple-border mt-1"
                 >
                   <div className="flex items-center gap-2.5 text-xs font-bold">
                     <Sparkles className="w-3.5 h-3.5" />
@@ -167,28 +167,28 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open: controlled
             )}
 
             {suggestions.length > 0 && (
-              <Command.Group heading="Matched Summoners" className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-2 py-1">
+              <Command.Group heading="Matched Summoners" className="text-[11px] font-extrabold uppercase tracking-wider text-kraken-muted px-2 py-1">
                 {suggestions.map((player) => (
                   <Command.Item
                     key={player.puuid}
                     onSelect={() => handleDirectSearch(`${player.gameName}#${player.tagLine}`, player.region)}
-                    className="flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-800 dark:text-slate-200 transition-colors mt-1"
+                    className="flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer hover:bg-kraken-hover text-kraken-text transition-colors mt-1"
                   >
                     <div className="flex items-center gap-2.5">
                       <img
                         src={`https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/profile-icons/${player.profileIconId}.jpg`}
                         alt={player.gameName}
-                        className="w-7 h-7 rounded-md border border-slate-300 dark:border-slate-700 object-cover"
+                        className="w-7 h-7 rounded-md border border-kraken-border object-cover"
                         onError={(e) => {
                           (e.target as HTMLImageElement).src = 'https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/profile-icons/29.jpg';
                         }}
                       />
                       <div>
-                        <span className="text-xs font-bold text-slate-900 dark:text-white">{player.gameName}</span>
-                        <span className="text-xs text-slate-400 dark:text-slate-500 telemetry-nums ml-1">#{player.tagLine}</span>
+                        <span className="text-xs font-bold text-kraken-text">{player.gameName}</span>
+                        <span className="text-xs text-kraken-muted telemetry-nums ml-1">#{player.tagLine}</span>
                       </div>
                     </div>
-                    <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-bold uppercase telemetry-nums">
+                    <span className="px-2 py-0.5 rounded bg-kraken-elevated border border-kraken-border text-[10px] font-bold uppercase telemetry-nums">
                       {player.region.replace(/[0-9]/g, '')} • Lvl {player.summonerLevel}
                     </span>
                   </Command.Item>
@@ -197,18 +197,18 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open: controlled
             )}
 
             {recentSearches.length > 0 && (
-              <Command.Group heading="Recent Searches" className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-2 py-1">
+              <Command.Group heading="Recent Searches" className="text-[11px] font-extrabold uppercase tracking-wider text-kraken-muted px-2 py-1">
                 {recentSearches.slice(0, 5).map((item, idx) => (
                   <Command.Item
                     key={`${item.query}-${idx}`}
                     onSelect={() => handleDirectSearch(item.query, item.server)}
-                    className="flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-800 dark:text-slate-200 transition-colors mt-1"
+                    className="flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer hover:bg-kraken-hover text-kraken-text transition-colors mt-1"
                   >
                     <div className="flex items-center gap-2.5 text-xs font-semibold">
-                      <Clock className="w-3.5 h-3.5 text-slate-400" />
+                      <Clock className="w-3.5 h-3.5 text-kraken-muted" />
                       <span>{item.query}</span>
                     </div>
-                    <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-bold uppercase telemetry-nums text-slate-500 dark:text-slate-400">
+                    <span className="px-2 py-0.5 rounded bg-kraken-elevated border border-kraken-border text-[10px] font-bold uppercase telemetry-nums text-kraken-muted">
                       {item.server.replace(/[0-9]/g, '')}
                     </span>
                   </Command.Item>
@@ -216,34 +216,34 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open: controlled
               </Command.Group>
             )}
 
-            <Command.Group heading="Quick Navigation" className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-2 py-1">
+            <Command.Group heading="Quick Navigation" className="text-[11px] font-extrabold uppercase tracking-wider text-kraken-muted px-2 py-1">
               <Command.Item
                 onSelect={() => { setIsOpen(false); navigate('/search'); }}
-                className="flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800/70 text-xs font-semibold text-slate-700 dark:text-slate-300 mt-1"
+                className="flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer hover:bg-kraken-hover text-xs font-semibold text-kraken-secondary mt-1"
               >
-                <span className="flex items-center gap-2.5"><Search className="w-3.5 h-3.5 text-sky-500 dark:text-cyan-400" /> Summoner Search</span>
-                <span className="text-[11px] text-slate-400 telemetry-nums">/search</span>
+                <span className="flex items-center gap-2.5"><Search className="w-3.5 h-3.5 text-kraken-purple-text" /> Summoner Search</span>
+                <span className="text-[11px] text-kraken-muted telemetry-nums">/search</span>
               </Command.Item>
               <Command.Item
                 onSelect={() => { setIsOpen(false); navigate('/dashboard'); }}
-                className="flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800/70 text-xs font-semibold text-slate-700 dark:text-slate-300 mt-1"
+                className="flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer hover:bg-kraken-hover text-xs font-semibold text-kraken-secondary mt-1"
               >
-                <span className="flex items-center gap-2.5"><Compass className="w-3.5 h-3.5 text-sky-500 dark:text-cyan-400" /> Leaderboards & Dashboard</span>
-                <span className="text-[11px] text-slate-400 telemetry-nums">/dashboard</span>
+                <span className="flex items-center gap-2.5"><Compass className="w-3.5 h-3.5 text-kraken-purple-text" /> Leaderboards & Dashboard</span>
+                <span className="text-[11px] text-kraken-muted telemetry-nums">/dashboard</span>
               </Command.Item>
               <Command.Item
                 onSelect={() => { setIsOpen(false); navigate('/status'); }}
-                className="flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800/70 text-xs font-semibold text-slate-700 dark:text-slate-300 mt-1"
+                className="flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer hover:bg-kraken-hover text-xs font-semibold text-kraken-secondary mt-1"
               >
-                <span className="flex items-center gap-2.5"><Activity className="w-3.5 h-3.5 text-emerald-400" /> Riot API Shard Status</span>
-                <span className="text-[11px] text-slate-400 telemetry-nums">/status</span>
+                <span className="flex items-center gap-2.5"><Activity className="w-3.5 h-3.5 text-kraken-green" /> Riot API Shard Status</span>
+                <span className="text-[11px] text-kraken-muted telemetry-nums">/status</span>
               </Command.Item>
               <Command.Item
                 onSelect={() => { setIsOpen(false); navigate('/feedback'); }}
-                className="flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800/70 text-xs font-semibold text-slate-700 dark:text-slate-300 mt-1"
+                className="flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer hover:bg-kraken-hover text-xs font-semibold text-kraken-secondary mt-1"
               >
-                <span className="flex items-center gap-2.5"><MessageSquare className="w-3.5 h-3.5 text-amber-400" /> Send Feedback</span>
-                <span className="text-[11px] text-slate-400 telemetry-nums">/feedback</span>
+                <span className="flex items-center gap-2.5"><MessageSquare className="w-3.5 h-3.5 text-kraken-amber" /> Send Feedback</span>
+                <span className="text-[11px] text-kraken-muted telemetry-nums">/feedback</span>
               </Command.Item>
             </Command.Group>
           </Command.List>

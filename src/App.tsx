@@ -31,12 +31,20 @@ function App() {
   }, [versionReady, fetchItemData, fetchSummonerSpellData, fetchRuneData, fetchChampionData]);
 
   return (
-    <div className="bg-[#f6f6fa] dark:bg-[#101114] text-[#101114] dark:text-[#f4f5f8] h-screen flex flex-col overflow-y-auto antialiased selection:bg-[#7132f5]/25 selection:text-[#7132f5] dark:selection:bg-[#7132f5]/30 dark:selection:text-[#b99eff]">
+    <div className="bg-kraken-bg text-kraken-text h-screen flex flex-col overflow-y-auto antialiased selection:bg-kraken-purple/25 selection:text-kraken-purple-text">
         <RateLimitBanner />
         <NavigationLayout />
         <AuthModal />
         <CommandPalette />
-        <Toaster position="bottom-right" richColors closeButton />
+        <Toaster
+          position="bottom-right"
+          richColors
+          closeButton
+          toastOptions={{
+            className:
+              '!bg-kraken-surface !text-kraken-text !border !border-kraken-border !rounded-xl !shadow-[var(--kraken-shadow-elevated)]',
+          }}
+        />
     </div>
   );
 }

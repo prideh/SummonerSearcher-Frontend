@@ -10,13 +10,13 @@ export default function RateLimitBanner() {
   if (!showRateLimitError) return null;
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-50 animate-slide-down">
-      <div className="bg-gradient-to-r from-red-500 to-orange-500 text-white px-4 py-3 shadow-lg">
-        <div className="container mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex-shrink-0">
+    <div className="fixed top-0 left-0 right-0 z-50 animate-slide-down px-3 pt-2">
+      <div className="max-w-5xl mx-auto bg-kraken-surface border border-rose-500/45 text-kraken-text px-4 py-3 rounded-xl shadow-[var(--kraken-shadow-elevated)]">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex-shrink-0 w-9 h-9 rounded-lg bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-500">
               <svg
-                className="w-6 h-6"
+                className="w-5 h-5"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -29,19 +29,19 @@ export default function RateLimitBanner() {
                 />
               </svg>
             </div>
-            <div>
-              <p className="font-semibold text-sm sm:text-base">
+            <div className="min-w-0">
+              <p className="font-bold text-xs sm:text-sm uppercase tracking-wider text-rose-500">
                 Rate Limit Exceeded
               </p>
-              <p className="text-xs sm:text-sm opacity-90">
-                We're using a development API key from Riot Games with limited requests. 
+              <p className="text-xs text-kraken-muted">
+                We&apos;re using a development API key from Riot Games with limited requests.
                 Please try again in a few moments.
               </p>
             </div>
           </div>
           <button
             onClick={() => setShowRateLimitError(false)}
-            className="flex-shrink-0 ml-4 p-1 rounded-full hover:bg-white/20 transition-colors"
+            className="flex-shrink-0 p-2 rounded-lg text-kraken-muted hover:text-kraken-text hover:bg-kraken-elevated transition-colors"
             aria-label="Close banner"
           >
             <svg
