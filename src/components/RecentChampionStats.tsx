@@ -164,7 +164,6 @@ const RecentChampionStats: React.FC<RecentChampionStatsProps> = ({
               <div
                 className="col-span-3 grid grid-cols-[minmax(0,1fr)_44px_62px] gap-x-2 items-center text-[11px]"
                 data-testid="avg-lane-cs-10"
-                title={tooltipText}
                 data-tooltip-id="item-tooltip"
                 data-tooltip-content={tooltipText}
               >

@@ -230,8 +230,9 @@ describe('RecentChampionStats & Average Lane CS@10 (#12 follow-up)', () => {
     expect(recentAvgRow).toHaveTextContent('Avg CS@10 (2G):');
     expect(recentAvgRow).toHaveTextContent('80.0');
     expect(recentAvgRow).toHaveTextContent('/ 117 target');
+    expect(recentAvgRow).not.toHaveAttribute('title');
     expect(recentAvgRow).toHaveAttribute(
-      'title',
+      'data-tooltip-content',
       'Average lane-only CS @ 10:00 across 2 laner games: 80.0 last-hit / 117 target (1 Mid, 1 Top; Top/Bot 114, Mid 120)'
     );
     unmount();
