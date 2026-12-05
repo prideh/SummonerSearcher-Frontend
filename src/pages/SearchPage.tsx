@@ -823,19 +823,12 @@ const SearchPage: React.FC = () => {
 
                       {/* Bottom Player Info */}
                       <div className="absolute inset-x-0 bottom-0 z-10 p-3.5">
-                        <div className="text-base font-bold text-white leading-tight truncate group-hover:text-[#b99eff] transition-colors">
-                          {player.gameName}
-                          <span className="text-xs font-medium text-[#9497a9] ml-1 telemetry-nums">
-                            #{player.tagLine}
-                          </span>
+                        <div className="text-base font-bold text-white leading-tight group-hover:text-[#b99eff] transition-colors">
+                          {player.displayName}
                         </div>
-                        <div className="mt-1 flex items-center justify-between text-[11px] telemetry-nums">
-                          <span className="font-semibold text-[#d4d6e2]">
-                            {player.tier} · {player.lp} LP
-                          </span>
-                          <span className="font-bold text-[#34d399]">
-                            {player.winRate}%
-                          </span>
+                        <div className="mt-0.5 text-xs font-medium text-[#d4d6e2] break-words leading-snug telemetry-nums">
+                          {player.gameName}
+                          <span className="text-[#9497a9] ml-0.5 whitespace-nowrap">#{player.tagLine}</span>
                         </div>
                       </div>
                     </button>
