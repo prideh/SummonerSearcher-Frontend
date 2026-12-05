@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import axios from 'axios';
 import ReactMarkdown from 'react-markdown';
 import { toast } from 'sonner';
 import type { SummonerData } from '../types/summoner';
@@ -120,9 +121,10 @@ const buildFallbackAiSummary = (summoner: SummonerData, sigChamp: string | null)
             100
         )}% WR`
       : null;
+  const rawKda = Number(summoner.overallStats?.kda);
   const kda =
-    summoner.overallStats?.kda !== undefined
-      ? `${summoner.overallStats.kda.toFixed(2)} KDA`
+    summoner.overallStats?.kda !== undefined && Number.isFinite(rawKda)
+      ? `${rawKda.toFixed(2)} KDA`
       : null;
   const statsBits = [rank, winRate, kda].filter(Boolean).join(' • ');
   const champBit = sigChamp ? ` with **${sigChamp}** as your signature pick` : '';
@@ -247,6 +249,7 @@ const SummonerInfo: React.FC<SummonerInfoProps> = ({
     coverage: null,
   });
   const [loadingManualTimeline, setLoadingManualTimeline] = useState(false);
+  const [unavailableTimelineStamp, setUnavailableTimelineStamp] = useState<string | null>(null);
   const [showTimelineModal, setShowTimelineModal] = useState(false);
   const [aiInitialMessage, setAiInitialMessage] = useState<string | undefined>(undefined);
 
@@ -946,9 +949,13 @@ const SummonerInfo: React.FC<SummonerInfoProps> = ({
       });
       setShowTimelineModal(true);
       toast.success('Timeline telemetry frames analyzed');
-    } catch {
+    } catch (err) {
       if (latestInputsRef.current.profileStamp === stampAtStart) {
-        toast.error('Could not load timeline analysis right now');
+        if (axios.isAxiosError(err) && err.response?.status === 503) {
+          setUnavailableTimelineStamp(stampAtStart);
+        } else {
+          toast.error('Could not load timeline analysis right now');
+        }
       }
     } finally {
       if (latestInputsRef.current.profileStamp === stampAtStart) {
@@ -1179,23 +1186,53 @@ const SummonerInfo: React.FC<SummonerInfoProps> = ({
                 )}
                 <span>{showLiveGame ? 'Close Live' : 'Live Game'}</span>
               </button>
-              <button
-                onClick={handleAnalyzeTimeline}
-                disabled={loadingManualTimeline}
-                className="flex items-center space-x-1.5 bg-[#f6f6fa] hover:bg-[#ebebf2] dark:bg-[#1a1c24] dark:hover:bg-[#232631] border border-[#dedee5] dark:border-[#686b82]/30 text-[#101114] dark:text-[#f4f5f8] font-semibold py-1.5 px-3 text-xs rounded-xl transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
-              >
-                {loadingManualTimeline ? (
-                  <svg className="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                  </svg>
-                ) : (
-                  <svg className="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
-                  </svg>
-                )}
-                <span>{loadingManualTimeline ? 'Analyzing...' : 'Analyze Timeline'}</span>
-              </button>
+              {(() => {
+                const blockedReason = activeScoped?.status === 'BLOCKED' ? activeScoped.coverage?.stopReason : null;
+                const isTransientBlocked = Boolean(
+                  blockedReason &&
+                    [
+                      'MEMORY_HEADROOM_ADMISSION_BLOCKED',
+                      'MEMORY_HEADROOM_STOP',
+                      'CONCURRENCY_LIMIT_REACHED',
+                      'DEADLINE_EXCEEDED',
+                      'UPSTREAM_ERROR',
+                      'HTTP_EXECUTOR_SATURATED',
+                      'NETWORK_TIMEOUT',
+                    ].includes(blockedReason)
+                );
+                const isTimelineUnavailable =
+                  unavailableTimelineStamp === profileStamp || isTransientBlocked;
+                return (
+                  <button
+                    onClick={handleAnalyzeTimeline}
+                    disabled={loadingManualTimeline || isTimelineUnavailable}
+                    title={
+                      isTimelineUnavailable
+                        ? 'Minute-by-minute timeline analysis is temporarily unavailable on the server. Try again later.'
+                        : undefined
+                    }
+                    className="flex items-center space-x-1.5 bg-[#f6f6fa] hover:bg-[#ebebf2] dark:bg-[#1a1c24] dark:hover:bg-[#232631] border border-[#dedee5] dark:border-[#686b82]/30 text-[#101114] dark:text-[#f4f5f8] font-semibold py-1.5 px-3 text-xs rounded-xl transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                  >
+                    {loadingManualTimeline ? (
+                      <svg className="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                      </svg>
+                    ) : (
+                      <svg className="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+                      </svg>
+                    )}
+                    <span>
+                      {loadingManualTimeline
+                        ? 'Analyzing...'
+                        : isTimelineUnavailable
+                        ? 'Timeline temporarily unavailable'
+                        : 'Analyze Timeline'}
+                    </span>
+                  </button>
+                );
+              })()}
               <button
                 onClick={() => openAiCoach()}
                 className="flex items-center space-x-1.5 bg-[#855bfb]/16 hover:bg-[#855bfb]/25 border border-[#5741d8]/50 text-[#7132f5] dark:text-[#b99eff] font-semibold py-1.5 px-3 text-xs rounded-xl transition-colors"

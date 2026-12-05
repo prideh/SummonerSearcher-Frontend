@@ -54,7 +54,7 @@ const RecentChampionStats: React.FC<RecentChampionStatsProps> = ({
             <div class="text-center">
               <div class="font-bold text-gray-100">${stat.championName}</div>
               <div class="text-sm font-bold ${getWinRateColorClass(Number(winRate))}">${winRate}% WR <span class="text-gray-500">(${stat.games} G)</span></div>
-              <div class="text-sm font-bold ${getKdaColorClass(kda)} mt-1">${kda === Infinity ? 'Infinite' : kda.toFixed(2)} KDA</div>
+              <div class="text-sm font-bold ${getKdaColorClass(kda)} mt-1">${Number.isFinite(kda) ? `${kda.toFixed(2)} KDA` : '—'}</div>
               <div class="text-xs text-gray-500">${avgKda}</div>
               ${stat.soloKills > 0 ? `<div class="text-xs text-yellow-400 mt-1">Solo Kills: ${stat.soloKills}</div>` : ''}
             </div>
@@ -114,10 +114,10 @@ const RecentChampionStats: React.FC<RecentChampionStatsProps> = ({
 
           <span>KDA</span>
           <span className={`text-right font-bold ${Number(overallStats.kda) >= Number(overallStats.oppAvgKda) ? 'text-sky-600 dark:text-cyan-400' : getKdaColorClass(Number(overallStats.kda))}`}>
-            {Number(overallStats.kda) === Infinity ? 'Inf' : Number(overallStats.kda).toFixed(2)}
+            {Number.isFinite(Number(overallStats.kda)) ? Number(overallStats.kda).toFixed(2) : '—'}
           </span>
           <span className={`text-right text-[11px] ${Number(overallStats.oppAvgKda) > Number(overallStats.kda) ? 'text-sky-600 dark:text-cyan-400 font-semibold' : 'text-slate-500'}`}>
-            {Number(overallStats.oppAvgKda) === Infinity ? 'Inf' : Number(overallStats.oppAvgKda).toFixed(2)}
+            {Number.isFinite(Number(overallStats.oppAvgKda)) ? Number(overallStats.oppAvgKda).toFixed(2) : '—'}
           </span>
 
           <span>KP</span>

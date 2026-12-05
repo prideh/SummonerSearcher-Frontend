@@ -87,9 +87,17 @@ const MatchHistory: React.FC<MatchHistoryProps> = ({
 
   if (!matches || matches.length === 0) {
     return (
-      <p className="text-[#686b82] dark:text-[#9497a9] text-center mt-4 text-sm">
-        No recent matches found.
-      </p>
+      <div
+        data-testid="match-history-empty"
+        className="mt-5 p-6 rounded-xl bg-white dark:bg-[#14151a] border border-[#dedee5] dark:border-[#686b82]/25 text-center"
+      >
+        <p className="text-sm font-semibold text-[#101114] dark:text-white">
+          No matches found for this player.
+        </p>
+        <p className="text-xs text-[#686b82] dark:text-[#9497a9] mt-1">
+          This account has no recent match history available in this region.
+        </p>
+      </div>
     );
   }
 

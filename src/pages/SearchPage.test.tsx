@@ -373,4 +373,52 @@ describe('SearchPage', () => {
     expect(screen.getByRole('heading', { name: 'Welcome back, Mahdi' })).toBeInTheDocument();
     expect(screen.getByTestId('starred-landing-badge')).toHaveTextContent('Starred Profile · Lagily#lol (EUW)');
   });
+
+  it('does not refetch-loop when canonical gameName has accents, renders empty match state, and never displays Infinity KDA', async () => {
+    (riotApi.getSummonerByName as any).mockResolvedValue({
+      puuid: 'doublelift-puuid',
+      gameName: 'Dôûblêlift',
+      tagLine: 'NA1',
+      summonerLevel: 31,
+      profileIconId: 29,
+      recentMatches: [],
+      allMatchIds: [],
+      championStats: [],
+      overallStats: {
+        wins: 0,
+        losses: 0,
+        winRate: 0,
+        kda: 'Infinity',
+        oppAvgKda: 'Infinity',
+        killParticipation: 0,
+        oppAvgKillParticipation: 0,
+        csPerMin: 0,
+        oppAvgCsPerMin: 0,
+        avgSoloKills: 0,
+        oppAvgSoloKills: 0,
+        avgTurretPlatesTaken: 0,
+        oppAvgTurretPlatesTaken: 0,
+        blueSide: { games: 0, wins: 0, winRate: 0 },
+        redSide: { games: 0, wins: 0, winRate: 0 },
+      },
+      lastUpdated: new Date().toISOString(),
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/profile/na/Doublelift-NA1']}>
+        <Routes>
+          <Route path="/profile/:region/:riotId" element={<SearchPage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('summoner-info')).toHaveTextContent('Dôûblêlift');
+      expect(screen.getByTestId('match-history')).toBeInTheDocument();
+    });
+
+    // Ensure it never re-triggered a refetch loop
+    expect(riotApi.getSummonerByName).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(/Infinity/i)).not.toBeInTheDocument();
+  });
 });
