@@ -1058,7 +1058,7 @@ const SummonerInfo: React.FC<SummonerInfoProps> = ({
       <div
         ref={ref}
         data-testid="sticky-player-header"
-        className="sticky top-0 z-30 relative overflow-hidden bg-white dark:bg-[#14151a] border border-[#dedee5] dark:border-[#686b82]/35 rounded-xl shadow-[0_4px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.6)]"
+        className="md:sticky md:top-[68px] z-30 overflow-hidden bg-white dark:bg-[#14151a] border border-[#dedee5] dark:border-[#686b82]/35 rounded-xl shadow-[0_4px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.6)]"
       >
         {/* Top Kraken Purple Accent Line */}
         <div className="h-0.5 w-full bg-gradient-to-r from-[#7132f5] via-[#9b72ff] to-transparent" />

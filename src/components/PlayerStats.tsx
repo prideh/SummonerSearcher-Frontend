@@ -143,7 +143,7 @@ const PlayerStats: React.FC<PlayerStatsProps> = ({ participant, onPlayerClick, i
           </p>
           {laneCsAt10 && laneCsAt10TooltipText && (
             <p
-              className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 whitespace-nowrap"
+              className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 leading-tight"
               data-testid="lane-cs-10"
               title={laneCsAt10TooltipText}
               data-tooltip-id="player-name-tooltip"
@@ -246,7 +246,7 @@ const PlayerStats: React.FC<PlayerStatsProps> = ({ participant, onPlayerClick, i
             </p>
             {laneCsAt10 && laneCsAt10TooltipText && (
               <p
-                className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 whitespace-nowrap"
+                className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 leading-tight"
                 data-testid="lane-cs-10"
                 title={laneCsAt10TooltipText}
                 data-tooltip-id="player-name-tooltip"

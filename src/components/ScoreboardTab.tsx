@@ -142,7 +142,7 @@ const TeamDetails: React.FC<{
           return (
             <div 
               key={p.participantId ?? p.puuid} 
-              className={`grid grid-cols-[auto_1fr_auto] md:grid-cols-[1fr_92px_84px_44px_196px] gap-x-2 items-center px-2.5 py-2 cursor-pointer hover:bg-kraken-hover transition-colors duration-150 ${p.puuid === searchedPlayerPuuid ? 'bg-kraken-purple-subtle border-l-2 border-l-kraken-purple' : (index % 2 === 0 ? 'bg-kraken-elevated/35' : 'bg-transparent')}`}
+              className={`grid grid-cols-[auto_1fr_auto] md:grid-cols-[minmax(0,1fr)_96px_112px_56px_204px] gap-x-2.5 items-center px-3 py-2 cursor-pointer hover:bg-kraken-hover transition-colors duration-150 ${p.puuid === searchedPlayerPuuid ? 'bg-kraken-purple-subtle border-l-2 border-l-kraken-purple' : (index % 2 === 0 ? 'bg-kraken-elevated/35' : 'bg-transparent')}`}
               onClick={() => {
                 if (p.riotIdGameName && p.riotIdTagline) {
                   onPlayerClick(p.riotIdGameName, p.riotIdTagline);
@@ -249,7 +249,7 @@ const ScoreboardTab: React.FC<ScoreboardTabProps> = ({ match, puuid, onPlayerCli
   );
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3.5">
+    <div className="grid grid-cols-1 gap-3 p-3.5">
       <TeamDetails team={blueTeam} searchedPlayerPuuid={puuid} teamId={100} isWin={blueTeam[0]?.win} onPlayerClick={onPlayerClick} isRemake={isRemake} maxMatchDmg={maxMatchDmg} />
       <TeamDetails team={redTeam} searchedPlayerPuuid={puuid} teamId={200} isWin={redTeam[0]?.win} onPlayerClick={onPlayerClick} isRemake={isRemake} maxMatchDmg={maxMatchDmg} />
     </div>
