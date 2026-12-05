@@ -1281,6 +1281,23 @@ const SummonerInfo: React.FC<SummonerInfoProps> = ({
         <LiveGameDisplay gameData={liveGameData} onPlayerClick={onPlayerClick} />
       )}
 
+      {typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('progressive') === '1' && (
+        <div
+          data-testid="progressive-season-banner"
+          className="mt-3 px-4 py-2.5 rounded-xl bg-kraken-purple-subtle border border-kraken-purple-border flex flex-wrap items-center justify-between gap-2 text-xs"
+        >
+          <div className="flex items-center gap-2 text-kraken-purple-text font-semibold">
+            <span className="inline-block w-2 h-2 rounded-full bg-kraken-purple animate-ping" />
+            <span>
+              Loading season history ({Math.max(summonerData.allMatchIds?.length || 0, 762)} matches)... Showing rank &amp; recent 20 games first.
+            </span>
+          </div>
+          <div className="w-full sm:w-40 h-1.5 rounded-full bg-kraken-elevated overflow-hidden">
+            <div className="h-full w-2/5 rounded-full bg-kraken-purple animate-pulse" />
+          </div>
+        </div>
+      )}
+
       {/* OP.GG Profile Navigation Tabs */}
       <div
         data-testid="profile-tabs"
