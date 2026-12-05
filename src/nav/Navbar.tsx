@@ -115,24 +115,24 @@ const Navbar: React.FC = () => {
         <div className="flex items-center justify-between h-14">
           
           {/* Brand + Desktop Navigation */}
-          <div className="flex items-center space-x-8">
-            <Link to="/search" className="flex items-center space-x-2.5 group">
-              <div className="w-8 h-8 rounded-xl bg-[#7132f5] border border-[#5741d8] flex items-center justify-center p-1.5 shadow-xs">
+          <div className="flex items-center space-x-6 xl:space-x-8">
+            <Link to="/search" className="flex items-center space-x-2.5 group shrink-0">
+              <div className="w-8 h-8 rounded-xl bg-[#7132f5] border border-[#5741d8] flex items-center justify-center p-1.5 shadow-xs shrink-0">
                 <img src="/lol.svg" alt="Summoner Searcher" className="w-full h-full object-contain brightness-0 invert" />
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="font-bold text-sm sm:text-base tracking-[-0.02em] text-[#101114] dark:text-white group-hover:text-[#7132f5] dark:group-hover:text-[#a78bfa] transition-colors">
+                <span className="font-bold text-sm sm:text-base tracking-[-0.02em] text-[#101114] dark:text-white group-hover:text-[#7132f5] dark:group-hover:text-[#a78bfa] transition-colors whitespace-nowrap">
                   Summoner Searcher
                 </span>
               </div>
             </Link>
 
-            <div className="hidden md:flex items-baseline space-x-6">
+            <div className="hidden lg:flex items-baseline space-x-5 xl:space-x-6">
               {navLinks.map((item) => (
                 <Link
                   key={item.name}
                   to={item.path}
-                  className={`relative px-1.5 py-4 text-xs font-semibold uppercase tracking-wider transition-colors duration-150 ${
+                  className={`relative px-1.5 py-4 text-xs font-semibold uppercase tracking-wider transition-colors duration-150 whitespace-nowrap ${
                     isActive(item.path)
                       ? 'text-[#7132f5] dark:text-[#a78bfa]'
                       : 'text-[#686b82] dark:text-[#9497a9] hover:text-[#101114] dark:hover:text-white'
@@ -148,12 +148,12 @@ const Navbar: React.FC = () => {
           </div>
 
           {/* Right Side Actions */}
-          <div className="hidden md:flex items-center space-x-2.5">
+          <div className="hidden lg:flex items-center space-x-2.5 shrink-0">
             {/* Command Palette Trigger */}
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent('open-command-palette'))}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[#dedee5] dark:border-[#686b82]/30 bg-[#f6f6fa] dark:bg-[#14151a] text-xs font-medium text-[#686b82] dark:text-[#9497a9] hover:text-[#101114] dark:hover:text-white hover:border-[#7132f5]/50 transition-colors"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[#dedee5] dark:border-[#686b82]/30 bg-[#f6f6fa] dark:bg-[#14151a] text-xs font-medium text-[#686b82] dark:text-[#9497a9] hover:text-[#101114] dark:hover:text-white hover:border-[#7132f5]/50 transition-colors whitespace-nowrap"
               title="Open Command Palette (⌘K)"
             >
               <span>Quick Search</span>
@@ -294,7 +294,7 @@ const Navbar: React.FC = () => {
           </div>
 
           {/* Mobile menu button */}
-          <div className="flex md:hidden items-center gap-1.5">
+          <div className="flex lg:hidden items-center gap-1.5">
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent('open-command-palette'))}
@@ -325,7 +325,7 @@ const Navbar: React.FC = () => {
       </div>
 
       {/* Mobile Menu */}
-      <div className={`${isOpen ? 'block' : 'hidden'} md:hidden bg-kraken-surface/98 backdrop-blur-xl border-b border-kraken-border`}>
+      <div className={`${isOpen ? 'block' : 'hidden'} lg:hidden bg-kraken-surface/98 backdrop-blur-xl border-b border-kraken-border`}>
         <div className="px-3 pt-2 pb-4 space-y-1">
           {navLinks.map((item) => (
             <Link

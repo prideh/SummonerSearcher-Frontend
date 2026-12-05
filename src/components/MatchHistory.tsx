@@ -187,8 +187,8 @@ const MatchHistory: React.FC<MatchHistoryProps> = ({
       {/* Horizontal Shelf of Champion-Art Game Cards */}
       {shelfMatches.length > 0 && (
         <section aria-label="Recent Games Shelf" data-testid="match-history-shelf">
-          <div className="flex items-center justify-between mb-2.5">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#686b82] dark:text-[#9497a9]">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2 mb-2.5">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#686b82] dark:text-[#9497a9] whitespace-nowrap">
               Recent Games
             </h3>
             <span className="text-[11px] text-[#686b82] dark:text-[#9497a9] telemetry-nums">

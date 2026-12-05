@@ -33,6 +33,7 @@ const SearchPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [lastSearchTarget, setLastSearchTarget] = useState<{ name: string; tag: string; region: string } | null>(null);
   const [searchParams] = useSearchParams();
   const { region: pathRegion, riotId } = useParams<{ region: string; riotId: string }>();
   const navigate = useNavigate();
@@ -90,6 +91,7 @@ const SearchPage: React.FC = () => {
    */
   const performSearch = useCallback(async (name: string, tag: string, searchRegion: string, isRefresh = false, signal?: AbortSignal) => {
     let longSearchTimeout: ReturnType<typeof setTimeout>;
+    setLastSearchTarget({ name, tag, region: searchRegion });
     
     // Check if logged in to decide how to save recent search
     const loggedIn = useAuthStore.getState().isLoggedIn;
@@ -535,11 +537,26 @@ const SearchPage: React.FC = () => {
     }
 
     return (
-      <div className="bg-rose-50 dark:bg-rose-950/30 border border-rose-300 dark:border-rose-700/50 text-rose-800 dark:text-rose-200 p-4 rounded-lg flex items-center space-x-3 shadow-xs" role="alert">
-        <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 shrink-0 text-rose-600 dark:text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-        </svg>
-        <span className="text-sm font-medium">{error}</span>
+      <div className="bg-rose-50 dark:bg-rose-950/30 border border-rose-300 dark:border-rose-700/50 text-rose-800 dark:text-rose-200 p-4 rounded-lg flex flex-wrap items-center justify-between gap-3 shadow-xs" role="alert">
+        <div className="flex items-center space-x-3 min-w-0">
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 shrink-0 text-rose-600 dark:text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <span className="text-sm font-medium">{error}</span>
+        </div>
+        {lastSearchTarget && (
+          <button
+            type="button"
+            onClick={() => {
+              setError(null);
+              setLoading(true);
+              performSearch(lastSearchTarget.name, lastSearchTarget.tag, lastSearchTarget.region);
+            }}
+            className="shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors"
+          >
+            Retry
+          </button>
+        )}
       </div>
     );
   };
