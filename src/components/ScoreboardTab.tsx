@@ -142,7 +142,7 @@ const TeamDetails: React.FC<{
           return (
             <div 
               key={p.participantId ?? p.puuid} 
-              className={`grid grid-cols-[auto_1fr_auto] md:grid-cols-[minmax(0,1fr)_96px_112px_56px_204px] gap-x-2.5 items-center px-3 py-2 cursor-pointer hover:bg-kraken-hover transition-colors duration-150 ${p.puuid === searchedPlayerPuuid ? 'bg-kraken-purple-subtle border-l-2 border-l-kraken-purple' : (index % 2 === 0 ? 'bg-kraken-elevated/35' : 'bg-transparent')}`}
+              className={`grid grid-cols-[auto_1fr_auto] md:grid-cols-[minmax(0,1fr)_84px_104px_48px_196px] xl:grid-cols-[minmax(0,1fr)_96px_112px_56px_204px] gap-x-2.5 md:gap-x-4 items-center px-3 py-2 cursor-pointer hover:bg-kraken-hover transition-colors duration-150 ${p.puuid === searchedPlayerPuuid ? 'bg-kraken-purple-subtle border-l-2 border-l-kraken-purple' : (index % 2 === 0 ? 'bg-kraken-elevated/35' : 'bg-transparent')}`}
               onClick={() => {
                 if (p.riotIdGameName && p.riotIdTagline) {
                   onPlayerClick(p.riotIdGameName, p.riotIdTagline);
@@ -150,7 +150,7 @@ const TeamDetails: React.FC<{
               }}
             >
               {/* Player (Champion, Name) */}
-              <div className="flex items-center space-x-2 min-w-0 col-span-2 md:col-span-1">
+              <div className="flex items-center space-x-2 min-w-0 col-span-2 md:col-span-1 md:pr-2">
                 <div className="shrink-0">
                   <img src={`${CDN_URL}/img/champion/${getCorrectChampionName(p.championName)}.png`} loading="lazy" alt={p.championName} className="w-8 h-8 aspect-square object-cover shrink-0 rounded-md border border-kraken-border" />
                 </div>
