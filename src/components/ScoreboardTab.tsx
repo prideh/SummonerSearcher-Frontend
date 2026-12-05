@@ -142,7 +142,7 @@ const TeamDetails: React.FC<{
           return (
             <div 
               key={p.participantId ?? p.puuid} 
-              className={`grid grid-cols-[auto_1fr_auto] md:grid-cols-[minmax(0,1fr)_84px_104px_48px_196px] xl:grid-cols-[minmax(0,1fr)_96px_112px_56px_204px] gap-x-2.5 md:gap-x-4 items-center px-3 py-2 cursor-pointer hover:bg-kraken-hover transition-colors duration-150 ${p.puuid === searchedPlayerPuuid ? 'bg-kraken-purple-subtle border-l-2 border-l-kraken-purple' : (index % 2 === 0 ? 'bg-kraken-elevated/35' : 'bg-transparent')}`}
+              className={`grid grid-cols-[auto_1fr_auto] md:grid-cols-[minmax(0,1fr)_78px_96px_44px_192px] xl:grid-cols-[minmax(0,1fr)_96px_112px_56px_204px] gap-x-2.5 md:gap-x-4 items-center px-3 py-2.5 cursor-pointer hover:bg-kraken-hover transition-colors duration-150 ${p.puuid === searchedPlayerPuuid ? 'bg-kraken-purple-subtle border-l-2 border-l-kraken-purple' : (index % 2 === 0 ? 'bg-kraken-elevated/35' : 'bg-transparent')}`}
               onClick={() => {
                 if (p.riotIdGameName && p.riotIdTagline) {
                   onPlayerClick(p.riotIdGameName, p.riotIdTagline);
@@ -170,11 +170,11 @@ const TeamDetails: React.FC<{
                   />
                 </div>
                 <div 
-                  className="min-w-0 flex flex-wrap items-baseline gap-x-1 leading-snug font-sans" 
+                  className="min-w-0 flex-1 flex flex-wrap items-baseline gap-x-1 leading-normal font-sans" 
                   data-tooltip-id="player-name-tooltip"
                   data-tooltip-content={`${p.riotIdGameName}#${p.riotIdTagline}`}
                 >
-                  <span className={`font-bold break-words ${p.puuid === searchedPlayerPuuid ? 'text-kraken-purple-text' : 'text-kraken-text'}`}>{p.riotIdGameName}</span>
+                  <span className={`font-bold min-w-0 max-w-full [overflow-wrap:anywhere] ${p.puuid === searchedPlayerPuuid ? 'text-kraken-purple-text' : 'text-kraken-text'}`}>{p.riotIdGameName}</span>
                   <span className="text-kraken-muted whitespace-nowrap telemetry-nums">#{p.riotIdTagline}</span>
                 </div>
               </div>

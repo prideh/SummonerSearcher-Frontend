@@ -1339,7 +1339,7 @@ const SummonerInfo: React.FC<SummonerInfoProps> = ({
                         onSelectChampion?.(champ.championName);
                         setActiveTab('matches');
                       }}
-                      className={`w-full py-3 px-3 flex items-center justify-between gap-4 text-left transition-colors rounded-lg ${
+                      className={`w-full py-3 px-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-4 gap-y-2 text-left transition-colors rounded-lg ${
                         isSelected
                           ? 'bg-[#7132f5]/16'
                           : 'hover:bg-[#f6f6fa] dark:hover:bg-[#101114]'
@@ -1352,7 +1352,7 @@ const SummonerInfo: React.FC<SummonerInfoProps> = ({
                           className="w-10 h-10 rounded-xl border border-[#dedee5] dark:border-[#686b82]/30 shrink-0 object-cover"
                         />
                         <div className="min-w-0">
-                          <div className="text-sm font-bold text-[#101114] dark:text-white font-sans truncate">
+                          <div className="text-sm font-bold text-[#101114] dark:text-white font-sans">
                             {champ.championName}
                           </div>
                           <div className="text-xs text-[#686b82] dark:text-[#9497a9]">
@@ -1361,7 +1361,7 @@ const SummonerInfo: React.FC<SummonerInfoProps> = ({
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-6 shrink-0">
+                      <div className="flex items-center gap-4 sm:gap-6 shrink-0 ml-auto">
                         <div className="text-right">
                           <div className="text-xs font-bold text-[#101114] dark:text-white">
                             {kda === Infinity ? 'Perfect' : `${kda.toFixed(2)} KDA`}
@@ -1372,7 +1372,7 @@ const SummonerInfo: React.FC<SummonerInfoProps> = ({
                             {(champ.assists / Math.max(1, champ.games)).toFixed(1)}
                           </div>
                         </div>
-                        <div className="w-24">
+                        <div className="w-20 sm:w-24">
                           <div className="flex justify-between text-xs font-bold mb-1">
                             <span className={wr >= 55 ? 'text-[#149e61] dark:text-[#34d399]' : 'text-[#9497a9]'}>
                               {wr}%

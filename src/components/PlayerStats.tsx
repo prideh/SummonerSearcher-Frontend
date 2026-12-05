@@ -130,12 +130,12 @@ const PlayerStats: React.FC<PlayerStatsProps> = ({ participant, onPlayerClick, i
             <span className="text-amber-600 dark:text-amber-400">{assists}</span>
           </p>
           {deaths === 0 ? (
-            <p className="text-xs font-extrabold text-amber-600 dark:text-amber-400 mt-0.5">Perfect KDA</p>
+            <p className="text-xs font-extrabold text-amber-600 dark:text-amber-400 mt-0.5 whitespace-nowrap">Perfect KDA</p>
           ) : (
-            <p className={`text-xs font-extrabold ${getKdaColorClass(kda)} mt-0.5`}>{kda.toFixed(2)} KDA</p>
+            <p className={`text-xs font-extrabold ${getKdaColorClass(kda)} mt-0.5 whitespace-nowrap`}>{kda.toFixed(2)} KDA</p>
           )}
           <p
-            className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5"
+            className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5 whitespace-nowrap"
             data-tooltip-id="player-name-tooltip"
             data-tooltip-content={csTooltipContent}
           >
@@ -234,9 +234,9 @@ const PlayerStats: React.FC<PlayerStatsProps> = ({ participant, onPlayerClick, i
               <span className="text-amber-600 dark:text-amber-400">{assists}</span>
             </p>
             {deaths === 0 ? (
-              <p className="text-xs font-extrabold text-amber-600 dark:text-amber-400 mt-0.5">Perfect KDA</p>
+              <p className="text-xs font-extrabold text-amber-600 dark:text-amber-400 mt-0.5 whitespace-nowrap">Perfect KDA</p>
             ) : (
-              <p className={`text-xs font-extrabold ${getKdaColorClass(kda)} mt-0.5`}>{kda.toFixed(2)} KDA</p>
+              <p className={`text-xs font-extrabold ${getKdaColorClass(kda)} mt-0.5 whitespace-nowrap`}>{kda.toFixed(2)} KDA</p>
             )}
             <p
               className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5 whitespace-nowrap"

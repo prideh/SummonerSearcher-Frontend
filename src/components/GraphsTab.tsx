@@ -50,8 +50,8 @@ import {
 /**
  * Custom YAxis tick to render champion images and names next to the bars.
  */
-const CustomYAxisTick = (props: { x?: number; y?: number; payload?: { value: string } }) => {
-  const { x, y, payload } = props;
+const CustomYAxisTick = (props: { x?: number; y?: number; payload?: { value: string }; labelWidth?: number }) => {
+  const { x, y, payload, labelWidth = 175 } = props;
   const CDN_URL = useDataDragonStore(state => state.cdnUrl);
   // payload.value is the participant object we stringified or a complex object
   // Recharts passes strings to the tick if dataKey is string, so we'll pass the JSON string 
@@ -69,9 +69,9 @@ const CustomYAxisTick = (props: { x?: number; y?: number; payload?: { value: str
   
   return (
     <g transform={`translate(${x},${y})`}>
-      <foreignObject x={-140} y={-14} width={130} height={28}>
+      <foreignObject x={-labelWidth} y={-14} width={labelWidth} height={28}>
         <div className="flex items-center justify-end space-x-2 pr-2" title={`${playerInfo.name}#${playerInfo.tag}`}>
-          <div className={`truncate text-sm text-right flex-1 ${isSearchedPlayer ? 'font-bold text-gray-900 dark:text-gray-100' : 'text-gray-600 dark:text-gray-300'}`}>
+          <div className={`text-xs sm:text-sm text-right whitespace-nowrap ${isSearchedPlayer ? 'font-bold text-gray-900 dark:text-gray-100' : 'text-gray-600 dark:text-gray-300'}`}>
             {playerInfo.name}
           </div>
           <img 
@@ -147,13 +147,19 @@ const StatGraph: React.FC<StatGraphProps> = ({ participants, puuid, onPlayerClic
     onPlayerClick(d.playerInfo.name, d.playerInfo.tag);
   };
 
+  const maxNameLen = Math.max(
+    ...sortedParticipants.map((p) => (p.riotIdGameName || '').length),
+    8
+  );
+  const labelWidth = Math.min(200, Math.max(120, Math.round(maxNameLen * 8.5 + 48)));
+
   return (
     <div className="w-full h-[380px] sm:h-[440px] mt-4">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
           layout="vertical"
           data={chartData}
-          margin={{ top: 5, right: 24, left: 130, bottom: 5 }}
+          margin={{ top: 5, right: 24, left: 8, bottom: 5 }}
           barSize={24}
         >
           <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="rgba(104, 107, 130, 0.2)" />
@@ -168,9 +174,10 @@ const StatGraph: React.FC<StatGraphProps> = ({ participants, puuid, onPlayerClic
           <YAxis 
             type="category" 
             dataKey="playerId" 
+            width={labelWidth}
             axisLine={false}
             tickLine={false}
-            tick={<CustomYAxisTick />}
+            tick={<CustomYAxisTick labelWidth={labelWidth} />}
           />
           <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(113, 50, 245, 0.12)' }} />
           <Bar 
