@@ -18,8 +18,17 @@ export const getRiotServerStatus = async (region: string) => {
  * @returns A promise that resolves with the summoner's data.
  * @throws An error with the message 'NOT_FOUND' if the summoner does not exist.
  */
-export const getSummonerByName = async (region: string, summonerName: string, summonerTag: string, signal?: AbortSignal) => {
-  const response = await apiClient.get(`/riot/summoner/${region}/${summonerName}/${summonerTag}`, { signal });
+export const getSummonerByName = async (
+  region: string,
+  summonerName: string,
+  summonerTag: string,
+  signal?: AbortSignal,
+  options?: { progressive?: boolean }
+) => {
+  const response = await apiClient.get(`/riot/summoner/${region}/${summonerName}/${summonerTag}`, {
+    signal,
+    params: options?.progressive === false ? undefined : { progressive: true },
+  });
   
   // If the backend returns an empty body for a "not found" case, treat it as an error.
   if (!response.data) {

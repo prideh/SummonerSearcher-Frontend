@@ -97,4 +97,5 @@ export interface SummonerData {
   totalMatches: number;
   region: string;
   lastUpdated: string; // ISO string format
+  seasonBackfillPending?: boolean;
 }

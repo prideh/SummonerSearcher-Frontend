@@ -118,7 +118,12 @@ const SearchPage: React.FC = () => {
         setShowLongSearchMessage(true);
       }, 5000);
 
-      const apiData: Omit<SummonerData, 'region' | 'lastUpdated'> = await getSummonerByName(searchRegion, name, tag, signal);
+      const apiData: Omit<SummonerData, 'region' | 'lastUpdated'> = await getSummonerByName(
+        searchRegion,
+        name,
+        tag,
+        signal
+      );
       if (import.meta.env.DEV && (!apiData || typeof apiData !== 'object' || !('puuid' in apiData))) {
         const sample = buildSampleSummonerData(name, tag, searchRegion);
         setSummonerData(sample);
@@ -197,6 +202,61 @@ const SearchPage: React.FC = () => {
       }
     }
   }, [fetchRecentSearches, setLastSearchedSummoner, addRecentSearch]);
+
+  useEffect(() => {
+    if (!summonerData?.seasonBackfillPending) return;
+    let cancelled = false;
+    let attempts = 0;
+    const maxAttempts = 30;
+    const controller = new AbortController();
+
+    const timer = setInterval(async () => {
+      if (cancelled || document.visibilityState !== 'visible') return;
+      attempts += 1;
+      if (attempts > maxAttempts) {
+        clearInterval(timer);
+        return;
+      }
+      try {
+        const refreshed: Omit<SummonerData, 'region' | 'lastUpdated'> = await getSummonerByName(
+          summonerData.region,
+          summonerData.gameName,
+          summonerData.tagLine,
+          controller.signal,
+          { progressive: true }
+        );
+        if (cancelled || !refreshed || !('puuid' in refreshed)) return;
+        const fullData: SummonerData = {
+          ...refreshed,
+          region: summonerData.region,
+          lastUpdated: new Date().toISOString(),
+        };
+        setSummonerData(fullData);
+        if (Array.isArray(fullData.recentMatches)) {
+          setMatches(fullData.recentMatches);
+          setHasMore(fullData.recentMatches.length === 20);
+        }
+        setLastSearchedSummoner(fullData);
+        if (!fullData.seasonBackfillPending) {
+          clearInterval(timer);
+        }
+      } catch {
+        // Ignore transient polling failures
+      }
+    }, 3000);
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+      clearInterval(timer);
+    };
+  }, [
+    summonerData?.seasonBackfillPending,
+    summonerData?.region,
+    summonerData?.gameName,
+    summonerData?.tagLine,
+    setLastSearchedSummoner,
+  ]);
 
   /**
    * Loads the next page of matches.
