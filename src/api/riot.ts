@@ -61,3 +61,48 @@ export const getMatches = async (region: string, puuid: string, page: number) =>
   return response.data;
 };
 
+export interface LiveStatusPlayerQuery {
+  region: string;
+  puuid?: string;
+  gameName?: string;
+  tagLine?: string;
+}
+
+export interface LiveStatusEntry {
+  status: 'live' | 'offline' | 'unknown';
+  gameMode?: string | null;
+  queueId?: number | null;
+  gameStartTime?: number | null;
+  checkedAtMs: number;
+}
+
+export interface LiveStatusBatchResponse {
+  statuses: Record<string, LiveStatusEntry>;
+}
+
+export function buildLiveStatusKey(player: LiveStatusPlayerQuery): string {
+  const regionUpper = player.region.trim().toUpperCase();
+  if (!regionUpper) return '';
+  if (player.puuid && player.puuid.trim()) {
+    return `${regionUpper}:${player.puuid.trim()}`;
+  }
+  const gameName = player.gameName?.trim().toLowerCase() ?? '';
+  const tagLine = player.tagLine?.trim().toLowerCase() ?? '';
+  if (gameName && tagLine) {
+    return `${regionUpper}:${gameName}#${tagLine}`;
+  }
+  return '';
+}
+
+export const getBatchLiveStatuses = async (
+  players: LiveStatusPlayerQuery[],
+  signal?: AbortSignal
+): Promise<LiveStatusBatchResponse> => {
+  const response = await apiClient.post<LiveStatusBatchResponse>(
+    '/riot/live-status/batch',
+    { players },
+    { signal }
+  );
+  return response.data;
+};
+
