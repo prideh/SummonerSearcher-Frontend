@@ -596,7 +596,7 @@ const SearchPage: React.FC = () => {
         <Tooltip 
           id="item-tooltip" 
           place="top"
-          style={{ backgroundColor: '#14151a', borderRadius: '8px', padding: '8px 12px', zIndex: 50 }}
+          style={{ backgroundColor: '#14151a', borderRadius: '8px', padding: '8px 12px', zIndex: 80 }}
           border="1px solid rgba(104, 107, 130, 0.35)"
           noArrow
           offset={10}

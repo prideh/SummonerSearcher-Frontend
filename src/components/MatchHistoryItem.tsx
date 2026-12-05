@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, memo } from 'react';
+import React, { useState, useRef, memo } from 'react';
 import type { MatchDto } from '../types/match';
 import MatchDetails from './MatchDetails.tsx';
 import { getQueueType, formatDuration, getMatchOutcomeStyles } from '../utils/matchHistoryHelper';
@@ -33,27 +33,6 @@ const MatchHistoryItem: React.FC<MatchHistoryItemProps> = ({ match, puuid, onPla
   const [timeAgo, ref] = useTimeAgo(match.info?.gameCreation);
   const cardRef = useRef<HTMLDivElement>(null);
   const CDN_URL = useDataDragonStore(state => state.cdnUrl);
-
-  // Auto-scroll to card when details are expanded
-  useEffect(() => {
-    if (showDetails && cardRef.current) {
-      // Wait for the details to render, then scroll
-      setTimeout(() => {
-        if (cardRef.current) {
-          const rect = cardRef.current.getBoundingClientRect();
-          const isVisible = rect.top >= 0 && rect.bottom <= window.innerHeight;
-
-          // Only scroll if the bottom of the card is not fully visible
-          if (!isVisible) {
-            cardRef.current.scrollIntoView({
-              behavior: 'smooth',
-              block: 'nearest'
-            });
-          }
-        }
-      }, 100); // Small delay to ensure MatchDetails has rendered
-    }
-  }, [showDetails]);
 
   if (!match.info) return null;
 
@@ -112,7 +91,7 @@ const MatchHistoryItem: React.FC<MatchHistoryItemProps> = ({ match, puuid, onPla
         }
         cardRef.current = el;
       }}
-      className={cn("relative w-full max-w-full min-w-0 shadow-xs hover:shadow-sm transition-shadow overflow-hidden telemetry-nums", outcome.container, 'rounded-lg')}
+      className={cn("relative w-full max-w-full min-w-0 shadow-xs hover:shadow-sm transition-shadow overflow-hidden telemetry-nums", outcome.container, 'rounded-lg', showDetails && 'ring-2 ring-[#7132f5]/35 border-[#7132f5]')}
     >
       <div
         className={cn(
@@ -121,33 +100,10 @@ const MatchHistoryItem: React.FC<MatchHistoryItemProps> = ({ match, puuid, onPla
         )}
         onClick={() => setShowDetails(!showDetails)}
       >
-        {/* Main content area that changes on expand/collapse */}
-        <div className={`flex-grow min-w-0 ${showDetails ? "flex items-center justify-between px-3 sm:px-4 py-2.5 text-sm" : "grid grid-cols-1 md:grid-cols-[125px_1fr_auto_1fr_auto] 2xl:grid-cols-[125px_1fr_auto_1fr_auto_185px] gap-3 items-center px-3.5 py-3 text-sm"}`}>
+        {/* Main content area — stays stable in place when expanded */}
+        <div className="flex-grow min-w-0 grid grid-cols-1 md:grid-cols-[105px_minmax(0,1fr)_auto_minmax(0,1fr)_auto] 2xl:grid-cols-[118px_minmax(0,1fr)_auto_minmax(0,1fr)_auto_185px] gap-2.5 items-center px-3.5 py-3 text-sm">
 
-          {/* Title when expanded */}
-          {showDetails && (
-            <div className="flex-1 flex items-center gap-1.5 sm:gap-2 min-w-0 flex-wrap">
-              <span className={cn(
-                "px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider rounded border shrink-0",
-                outcome.label === 'Victory'
-                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
-                  : outcome.label === 'Defeat'
-                    ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30'
-                    : 'bg-slate-500/15 text-slate-600 dark:text-slate-300 border-slate-400/30'
-              )}>
-                {outcome.label}
-              </span>
-              <span className="font-bold text-slate-800 dark:text-slate-100 truncate">
-                {getQueueType(queueId)}
-              </span>
-              <span className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                · {formatDuration(gameDuration)} · {timeAgo}
-              </span>
-            </div>
-          )}
-
-          {/* Game Info - Hidden when details are shown */}
-          {!showDetails && (
+          {/* Game Info */}
             <div className="flex justify-between items-center md:flex-col md:items-start md:justify-start pr-2 md:pr-0">
               <div>
                 <p className={cn("text-xs font-extrabold uppercase tracking-wider", outcome.text)}>
@@ -172,19 +128,15 @@ const MatchHistoryItem: React.FC<MatchHistoryItemProps> = ({ match, puuid, onPla
                 <p className="text-xs font-semibold text-slate-600 dark:text-slate-400">{formatDuration(gameDuration)}</p>
               </div>
             </div>
-          )}
 
-          {/* Player Stats - Hidden when details are shown */}
-          {!showDetails && (
+          {/* Player Stats */}
             <PlayerStats
               participant={player}
               teamParticipants={participants.filter(p => p.teamId === player.teamId)}
               gameVersion={match.info.gameVersion}
             />
-          )}
 
-          {/* "VS" Separator - Hidden when details are shown */}
-          {!showDetails && (
+          {/* "VS" Separator */}
             <div className="text-center">
               {opponent && (
                 <span className="inline-block text-[11px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500 bg-white/70 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 px-1.5 py-0.5 rounded">
@@ -192,10 +144,8 @@ const MatchHistoryItem: React.FC<MatchHistoryItemProps> = ({ match, puuid, onPla
                 </span>
               )}
             </div>
-          )}
 
-          {/* Opponent Stats - Hidden when details are shown */}
-          {!showDetails && (
+          {/* Opponent Stats */}
             <div className="text-slate-500 dark:text-slate-400 flex justify-start w-full min-w-0">
               {opponent && (
                 <PlayerStats
@@ -207,17 +157,13 @@ const MatchHistoryItem: React.FC<MatchHistoryItemProps> = ({ match, puuid, onPla
                 />
               )}
             </div>
-          )}
 
-          {/* Items - Hidden when details are shown */}
-          {!showDetails && (
+          {/* Items */}
             <div className="flex items-center justify-center">
               <ItemList mainItems={mainItems} trinket={trinket} />
             </div>
-          )}
 
-          {/* 10-Player Telemetry Roster - Shown on XL desktop when collapsed */}
-          {!showDetails && (
+          {/* 10-Player Telemetry Roster - Shown on 2XL desktop */}
             <div className="hidden 2xl:grid grid-cols-2 gap-x-2 text-[11px] leading-tight border-l border-slate-200/80 dark:border-slate-800/80 pl-3">
               {[blueTeam, redTeam].map((teamRoster, teamIdx) => (
                 <div key={teamIdx} className="space-y-1 min-w-0">
@@ -254,7 +200,6 @@ const MatchHistoryItem: React.FC<MatchHistoryItemProps> = ({ match, puuid, onPla
                 </div>
               ))}
             </div>
-          )}
         </div>
 
         {/* Expand Button */}

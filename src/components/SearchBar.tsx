@@ -97,7 +97,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
   };
 
   return (
-    <div className="w-full max-w-2xl relative z-20">
+    <div className="w-full max-w-2xl relative z-40">
       {/* Kraken Pill Search Container */}
       <div 
         className="flex flex-col sm:flex-row items-stretch bg-white dark:bg-[#14151a] border border-[#dedee5] dark:border-[#686b82]/35 rounded-2xl sm:rounded-full shadow-[0_4px_24px_rgba(0,0,0,0.22)] transition-all duration-200 focus-within:ring-2 focus-within:ring-[#7132f5]/35 focus-within:border-[#7132f5] p-1"
