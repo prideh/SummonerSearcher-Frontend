@@ -51,9 +51,9 @@ const SearchBar: React.FC<SearchBarProps> = ({
   const inputRef = React.useRef<HTMLInputElement>(null);
   const timeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Debounce autocomplete search
+  // Debounce autocomplete search (only when user is actively focused in the input)
   useEffect(() => {
-    if (searchInput.length < 2) {
+    if (searchInput.length < 2 || document.activeElement !== inputRef.current) {
       setSuggestions([]);
       setIsSearchingAutocomplete(false);
       return;

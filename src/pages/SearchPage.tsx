@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuthStore, isSameStarredProfile, formatWelcomeName } from '../store/authStore';
 import { getSummonerByName, getMatches } from '../api/riot';
 import { useSearchParams, useParams, useNavigate } from 'react-router-dom';
@@ -44,6 +44,7 @@ const SearchPage: React.FC = () => {
   const [selectedChampion, setSelectedChampion] = useState<string | null>(null);
   const [externalExpandedMatchId, setExternalExpandedMatchId] = useState<string | null>(null);
   const [featuredRegionFilter, setFeaturedRegionFilter] = useState<'ALL' | 'EUW1' | 'KR' | 'NA1'>('ALL');
+  const lastFetchedTargetRef = useRef<{ key: string; attempts: number } | null>(null);
   
   // Pagination State
   const [matches, setMatches] = useState<MatchDto[]>([]);
@@ -340,21 +341,28 @@ const SearchPage: React.FC = () => {
         return;
       }
 
-      // Avoid re-fetching if the data is already displayed for the current URL params and region
-      if (
-        summonerData &&
-        summonerData.gameName.toLowerCase() === gameNameFromUrl.toLowerCase() &&
-        summonerData.tagLine.toLowerCase() === tagLineFromUrl.toLowerCase() &&
-        summonerData.region === apiRegion
-      ) {
-        return;
+      const targetKey = `url:${apiRegion}:${gameNameFromUrl.toLowerCase()}#${tagLineFromUrl.toLowerCase()}`;
+      const prevAttempt = lastFetchedTargetRef.current;
+
+      // Avoid re-fetching if this exact URL target has already settled (even if canonical gameName has accents/casing differences)
+      if (prevAttempt?.key === targetKey) {
+        if (summonerData || error || prevAttempt.attempts >= 2) {
+          if (!summonerData && !error && prevAttempt.attempts >= 2) {
+            setLoading(false);
+            setError('Could not load this profile after retrying. Please try again.');
+          }
+          return;
+        }
+        lastFetchedTargetRef.current = { key: targetKey, attempts: prevAttempt.attempts + 1 };
+      } else {
+        lastFetchedTargetRef.current = { key: targetKey, attempts: 1 };
       }
 
       setLocalSearchInput(`${gameNameFromUrl}#${tagLineFromUrl}`);
       setLoading(true);
       setError(null);
       // Only clear data if we are actually searching for a different person/region
-      if (!summonerData || summonerData.gameName !== gameNameFromUrl || summonerData.tagLine !== tagLineFromUrl || summonerData.region !== apiRegion) {
+      if (prevAttempt?.key !== targetKey) {
           setSummonerData(null);
           setMatches([]);
       }
@@ -393,6 +401,21 @@ const SearchPage: React.FC = () => {
         return;
       }
 
+      const starredKey = `starred:${apiRegion}:${starredProfile.gameName.toLowerCase()}#${starredProfile.tagLine.toLowerCase()}`;
+      const prevStarredAttempt = lastFetchedTargetRef.current;
+      if (prevStarredAttempt?.key === starredKey) {
+        if (error || prevStarredAttempt.attempts >= 2) {
+          if (!error && prevStarredAttempt.attempts >= 2) {
+            setLoading(false);
+            setError('Could not load this profile after retrying. Please try again.');
+          }
+          return;
+        }
+        lastFetchedTargetRef.current = { key: starredKey, attempts: prevStarredAttempt.attempts + 1 };
+      } else {
+        lastFetchedTargetRef.current = { key: starredKey, attempts: 1 };
+      }
+
       setLoading(true);
       setError(null);
       if (summonerData && !isSameStarredProfile(starredProfile, summonerData)) {
@@ -421,7 +444,7 @@ const SearchPage: React.FC = () => {
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams, performSearch, lastSearchedSummoner, starredProfile, summonerData, setRegion, pathRegion, riotId, navigate]);
+  }, [searchParams, performSearch, lastSearchedSummoner, starredProfile, setRegion, pathRegion, riotId, navigate]);
   
   const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
   const username = useAuthStore((state) => state.username);
