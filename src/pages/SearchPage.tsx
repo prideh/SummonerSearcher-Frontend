@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useAuthStore, isSameStarredProfile, formatWelcomeName } from '../store/authStore';
 import { getSummonerByName, getMatches } from '../api/riot';
 import { useSearchParams, useParams, useNavigate } from 'react-router-dom';
@@ -24,6 +24,8 @@ import {
 import SEO from '../components/SEO';
 import Footer from '../components/Footer';
 import { FEATURED_PLAYERS, buildSampleSummonerData } from '../data/featuredPlayers';
+import { useLiveStatuses, buildLiveStatusKey } from '../hooks/useLiveStatuses';
+import { LiveBadge } from '../components/LiveBadge';
 
 /**
  * The main page for searching for summoners and viewing their profile and match history.
@@ -63,6 +65,17 @@ const SearchPage: React.FC = () => {
   const starredProfile = useAuthStore((state) => state.starredProfile);
 
   const addRecentSearch = useAuthStore((state) => state.addRecentSearch);
+
+  const featuredLiveQueries = useMemo(
+    () =>
+      FEATURED_PLAYERS.map((p) => ({
+        region: p.region,
+        gameName: p.gameName,
+        tagLine: p.tagLine,
+      })),
+    []
+  );
+  const featuredLiveStatuses = useLiveStatuses(featuredLiveQueries, !summonerData && !loading);
 
   /**
    * Fetches the list of recent searches for the logged-in user.
@@ -811,11 +824,25 @@ const SearchPage: React.FC = () => {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#101114] via-[#101114]/55 to-transparent" />
 
-                      {/* Top Region + Role Pill */}
-                      <div className="relative z-10 p-3 flex items-center justify-between">
-                        <span className="px-2 py-0.5 rounded-md bg-[#101114]/80 border border-[#686b82]/35 text-[10px] font-bold text-[#f4f5f8] uppercase tracking-wider backdrop-blur-sm telemetry-nums">
-                          {player.regionLabel}
-                        </span>
+                      {/* Top Region + Live + Role Pill */}
+                      <div className="relative z-10 p-3 flex items-center justify-between gap-1.5">
+                        <div className="flex items-center gap-1.5">
+                          <span className="px-2 py-0.5 rounded-md bg-[#101114]/80 border border-[#686b82]/35 text-[10px] font-bold text-[#f4f5f8] uppercase tracking-wider backdrop-blur-sm telemetry-nums">
+                            {player.regionLabel}
+                          </span>
+                          {featuredLiveStatuses[
+                            buildLiveStatusKey({
+                              region: player.region,
+                              gameName: player.gameName,
+                              tagLine: player.tagLine,
+                            })
+                          ]?.status === 'live' && (
+                            <LiveBadge
+                              compact
+                              className="!bg-[#101114]/85 !border-emerald-400/55 !text-emerald-300"
+                            />
+                          )}
+                        </div>
                         <span className="px-2 py-0.5 rounded-md bg-[#7132f5]/85 text-[10px] font-bold text-white uppercase tracking-wider backdrop-blur-sm">
                           {player.role}
                         </span>

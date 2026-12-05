@@ -42,6 +42,7 @@ vi.mock('../components/MatchHistory', () => ({
 vi.mock('../api/riot', () => ({
   getSummonerByName: vi.fn(),
   getMatches: vi.fn(),
+  getBatchLiveStatuses: vi.fn().mockResolvedValue({ statuses: {} }),
 }));
 
 vi.mock('../api/user', () => ({

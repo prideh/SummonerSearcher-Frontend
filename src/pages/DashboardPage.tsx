@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useAuthStore } from '../store/authStore';
 import { useNavigate } from 'react-router-dom';
 import { getLeaderboard } from '../api/riot';
@@ -6,6 +6,8 @@ import { toUrlRegion } from '../utils/regionUtils';
 import axios from 'axios';
 import SEO from '../components/SEO';
 import Footer from '../components/Footer';
+import { useLiveStatuses, buildLiveStatusKey } from '../hooks/useLiveStatuses';
+import { LiveBadge } from '../components/LiveBadge';
 
 interface LeaderboardEntry {
   gameName: string;
@@ -34,6 +36,17 @@ const DashboardPage = () => {
   const region = useAuthStore((state) => state.region);
   const setRegion = useAuthStore((state) => state.setRegion);
   const navigate = useNavigate();
+
+  const top20LiveQueries = useMemo(
+    () =>
+      leaderboard.slice(0, 20).map((p) => ({
+        region,
+        gameName: p.gameName,
+        tagLine: p.tagLine,
+      })),
+    [leaderboard, region]
+  );
+  const liveStatuses = useLiveStatuses(top20LiveQueries, leaderboard.length > 0);
 
   /**
    * Effect to fetch the leaderboard data whenever the selected region changes.
@@ -208,9 +221,18 @@ const DashboardPage = () => {
                       {index + 1}
                     </span>
                     <div className="min-w-0">
-                      <h3 className="text-kraken-text font-bold text-sm truncate">
-                        {player.gameName}
-                        <span className="text-kraken-muted font-normal text-xs ml-1">#{player.tagLine}</span>
+                      <h3 className="text-kraken-text font-bold text-sm flex items-center gap-1.5 min-w-0">
+                        <span className="truncate">
+                          {player.gameName}
+                          <span className="text-kraken-muted font-normal text-xs ml-1">#{player.tagLine}</span>
+                        </span>
+                        {liveStatuses[
+                          buildLiveStatusKey({
+                            region,
+                            gameName: player.gameName,
+                            tagLine: player.tagLine,
+                          })
+                        ]?.status === 'live' && <LiveBadge compact />}
                       </h3>
                       <p className="text-kraken-purple-text font-bold text-xs">{player.leaguePoints.toLocaleString()} LP</p>
                     </div>
@@ -271,11 +293,18 @@ const DashboardPage = () => {
                         </span>
                       </td>
                       <td className="px-6 py-3.5 font-sans">
-                        <div className="flex items-center">
+                        <div className="flex items-center gap-2">
                           <span className="text-kraken-text font-semibold text-sm group-hover:text-kraken-purple-text transition-colors">
                             {player.gameName}
                           </span>
-                          <span className="text-kraken-muted text-xs ml-1.5 telemetry-nums">#{player.tagLine}</span>
+                          <span className="text-kraken-muted text-xs telemetry-nums">#{player.tagLine}</span>
+                          {liveStatuses[
+                            buildLiveStatusKey({
+                              region,
+                              gameName: player.gameName,
+                              tagLine: player.tagLine,
+                            })
+                          ]?.status === 'live' && <LiveBadge compact />}
                         </div>
                       </td>
                       <td className="px-6 py-3.5 text-right font-bold text-kraken-purple-text text-sm">
