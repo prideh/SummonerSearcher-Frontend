@@ -1,9 +1,10 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useAuthStore } from '../store/authStore';
 import { useNavigate } from 'react-router-dom';
 import { getLeaderboard } from '../api/riot';
 import { toUrlRegion } from '../utils/regionUtils';
-import axios from 'axios';
+import { useLiveStatuses, buildLiveStatusKey } from '../hooks/useLiveStatuses';
+import { LiveBadge } from '../components/LiveBadge';
 import SEO from '../components/SEO';
 import Footer from '../components/Footer';
 
@@ -16,358 +17,320 @@ interface LeaderboardEntry {
   rank: string;
 }
 
-/**
- * The DashboardPage displays the Challenger leaderboard for a selected region.
- * It features a "Midnight Purple" aesthetic with glassmorphism and responsive design.
- * Optimized with progressive loading for better performance.
- */
+type SortField = 'rank' | 'lp' | 'wr' | 'games';
+
+const REGION_DISPLAY: Record<string, string> = {
+  EUW1: 'EUW',
+  NA1: 'NA',
+  KR: 'KR',
+};
+
+const SOLOQ_QUEUE_ID = 420;
+
 const DashboardPage = () => {
-  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
+  const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  
-  // Performance optimization: Progressive loading
-  const [visibleCount, setVisibleCount] = useState(25);
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const mobileScrollContainerRef = useRef<HTMLDivElement>(null);
+  const [reloadTick, setReloadTick] = useState(0);
+  const [query, setQuery] = useState('');
+  const [sortBy, setSortBy] = useState<{ field: SortField; desc: boolean }>({ field: 'lp', desc: true });
 
   const region = useAuthStore((state) => state.region);
   const setRegion = useAuthStore((state) => state.setRegion);
   const navigate = useNavigate();
 
-  /**
-   * Effect to fetch the leaderboard data whenever the selected region changes.
-   */
   useEffect(() => {
     const controller = new AbortController();
-
-    const fetchLeaderboard = async () => {
+    const load = async () => {
       setLoading(true);
       setError(null);
-      setVisibleCount(50); // Reset visible count on new fetch
       try {
-        const response = await getLeaderboard(region, controller.signal);
-        const leaderboardData = response.entries;
-        if (!Array.isArray(leaderboardData)) {
+        const res = await getLeaderboard(region, controller.signal);
+        if (!Array.isArray(res?.entries)) {
           throw new TypeError('Invalid leaderboard data format.');
         }
-        leaderboardData.sort((a, b) => b.leaguePoints - a.leaguePoints);
-        setLeaderboard(leaderboardData);
+        const sorted = [...res.entries].sort(
+          (a: LeaderboardEntry, b: LeaderboardEntry) => b.leaguePoints - a.leaguePoints
+        );
+        setEntries(sorted);
       } catch (err) {
-        if (axios.isCancel(err) || (err instanceof Error && err.name === 'CanceledError')) {
-           return;
-        }
-        if (axios.isAxiosError(err)) {
-          setError('Failed to fetch leaderboard data.');
-        } else if (err instanceof TypeError) {
-          setError('Failed to process leaderboard data.');
-        } else if (err instanceof Error) {
-          setError('An unexpected error occurred.');
-        } else {
-          setError('An unexpected error occurred.');
-        }
+        if (controller.signal.aborted) return;
+        setEntries([]);
+        setError(err instanceof TypeError ? 'Failed to process leaderboard data.' : 'Could not load Challenger leaderboard right now.');
       } finally {
-        if (!controller.signal.aborted) {
-            setLoading(false);
-        }
+        if (!controller.signal.aborted) setLoading(false);
       }
     };
+    load();
+    return () => controller.abort();
+  }, [region, reloadTick]);
 
-    fetchLeaderboard();
+  const top20LiveQueries = useMemo(
+    () =>
+      entries.slice(0, 20).map((p) => ({
+        region,
+        gameName: p.gameName,
+        tagLine: p.tagLine,
+      })),
+    [entries, region]
+  );
+  const liveStatuses = useLiveStatuses(top20LiveQueries, entries.length > 0);
 
-    return () => {
-      controller.abort();
+  const isPlayerLiveSoloQ = useCallback(
+    (entry: LeaderboardEntry) => {
+      const key = buildLiveStatusKey({
+        region,
+        gameName: entry.gameName,
+        tagLine: entry.tagLine,
+      });
+      const liveEntry = liveStatuses[key];
+      return liveEntry?.status === 'live' && liveEntry.queueId === SOLOQ_QUEUE_ID;
+    },
+    [liveStatuses, region]
+  );
+
+  const handlePlayerClick = useCallback(
+    (gameName: string, tagLine: string) => {
+      if (gameName && tagLine) {
+        navigate(`/profile/${toUrlRegion(region)}/${encodeURIComponent(gameName)}-${encodeURIComponent(tagLine)}`);
+      }
+    },
+    [navigate, region]
+  );
+
+  const toggleSort = (field: SortField) => {
+    setSortBy((prev) => (prev.field === field ? { field, desc: !prev.desc } : { field, desc: field !== 'rank' }));
+  };
+
+  const rows = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const indexed = entries.map((entry, idx) => ({ entry, baseRank: idx + 1 }));
+    const filtered = indexed.filter(({ entry }) => {
+      if (q && !`${entry.gameName}#${entry.tagLine}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    const getVal = (item: { entry: LeaderboardEntry; baseRank: number }, f: SortField) => {
+      if (f === 'rank') return item.baseRank;
+      if (f === 'lp') return item.entry.leaguePoints;
+      if (f === 'games') return item.entry.wins + item.entry.losses;
+      const g = item.entry.wins + item.entry.losses;
+      return g > 0 ? item.entry.wins / g : 0;
     };
-  }, [region]);
+    return [...filtered].sort((a, b) => {
+      const diff = getVal(b, sortBy.field) - getVal(a, sortBy.field);
+      return sortBy.desc ? diff : -diff;
+    });
+  }, [entries, query, sortBy]);
 
-  /**
-   * Handles infinite scroll behavior
-   */
-  const handleScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
-    const { scrollTop, scrollHeight, clientHeight } = e.currentTarget;
-    // Load more when user is near the bottom (within 200px)
-    if (scrollHeight - scrollTop - clientHeight < 200) {
-      setVisibleCount(prev => Math.min(prev + 50, leaderboard.length));
-    }
-  }, [leaderboard.length]);
-
-  /**
-   * Handles clicks on a leaderboard row/card, navigating to the search page for that player.
-   */
-  const handleRowClick = useCallback((gameName: string, tagLine: string) => {
-    if (gameName && tagLine) {
-      navigate(`/profile/${toUrlRegion(region)}/${encodeURIComponent(gameName)}-${encodeURIComponent(tagLine)}`);
-    }
-  }, [navigate, region]);
-
-  /**
-   * Helper to determine rank color styling
-   */
-  const getRankStyle = (index: number) => {
-    switch (index) {
-      case 0: return "text-yellow-500 dark:text-yellow-400 drop-shadow-[0_0_8px_rgba(234,179,8,0.5)] dark:drop-shadow-[0_0_8px_rgba(250,204,21,0.5)]"; // Gold
-      case 1: return "text-slate-500 dark:text-slate-300 drop-shadow-[0_0_8px_rgba(148,163,184,0.5)] dark:drop-shadow-[0_0_8px_rgba(203,213,225,0.5)]"; // Silver
-      case 2: return "text-amber-700 dark:text-amber-600 drop-shadow-[0_0_8px_rgba(180,83,9,0.5)] dark:drop-shadow-[0_0_8px_rgba(217,119,6,0.5)]"; // Bronze
-      default: return "text-slate-600 dark:text-slate-400";
-    }
-  };
-
-  /**
-   * Renders the leaderboard content
-   */
-  const renderLeaderboard = () => {
-    if (loading) {
-      return (
-        <div className="w-full max-w-6xl mt-4 space-y-3 flex-1 overflow-hidden">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="h-20 kraken-card animate-pulse" />
-            ))}
-          </div>
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="h-16 w-full kraken-card animate-pulse" />
-          ))}
-        </div>
-      );
-    }
-
-    if (error) {
-      return (
-        <div className="mt-8 p-5 kraken-card border-rose-500/35 max-w-lg w-full text-center">
-          <p className="text-rose-400 font-semibold text-sm">{error}</p>
-        </div>
-      );
-    }
-
-    const visibleLeaderboard = leaderboard.slice(0, visibleCount);
-    const topLp = leaderboard.length > 0 ? leaderboard[0].leaguePoints : 0;
-    const avgWr = leaderboard.length > 0
-      ? (
-          leaderboard.reduce((acc, p) => {
-            const g = p.wins + p.losses;
-            return acc + (g > 0 ? (p.wins / g) * 100 : 0);
-          }, 0) / leaderboard.length
-        ).toFixed(1)
-      : '0.0';
-
-    return (
-      <div className="w-full max-w-6xl mt-3 flex-1 min-h-0 flex flex-col gap-3">
-        {/* OP.GG-style Ladder Telemetry KPI Cards */}
-        {leaderboard.length > 0 && (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 flex-shrink-0 telemetry-nums">
-            <div className="kraken-card p-3">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-kraken-muted">Rank #1 LP</div>
-              <div className="text-lg font-bold text-kraken-purple-text mt-0.5">{topLp.toLocaleString()} LP</div>
-              <div className="text-[11px] text-kraken-muted truncate" title={leaderboard[0]?.gameName}>{leaderboard[0]?.gameName}</div>
-            </div>
-            <div className="kraken-card p-3">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-kraken-muted">Ladder Avg WR</div>
-              <div className="text-lg font-bold text-kraken-green mt-0.5">{avgWr}%</div>
-              <div className="text-[11px] text-kraken-muted">Across Challenger</div>
-            </div>
-            <div className="kraken-card p-3">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-kraken-muted">Tracked Players</div>
-              <div className="text-lg font-bold text-kraken-text mt-0.5">{leaderboard.length}</div>
-              <div className="text-[11px] text-kraken-muted">Showing top {visibleLeaderboard.length}</div>
-            </div>
-            <div className="kraken-card p-3">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-kraken-muted">Active Shard</div>
-              <div className="text-lg font-bold text-kraken-text mt-0.5">{region.replace(/[0-9]/g, '')}</div>
-              <div className="text-[11px] text-kraken-muted">Solo/Duo Queue</div>
-            </div>
-          </div>
-        )}
-
-        {/* Mobile View: Scrollable Cards */}
-        <div 
-          ref={mobileScrollContainerRef}
-          onScroll={handleScroll}
-          className="md:hidden space-y-2.5 overflow-y-auto pr-1 flex-1"
-        >
-          {visibleLeaderboard.map((player, index) => {
-            const totalGames = player.wins + player.losses;
-            const winRate = totalGames > 0 ? ((player.wins / totalGames) * 100).toFixed(1) : '0.0';
-            
-            return (
-              <div
-                key={`${player.gameName}-${player.tagLine}-${index}`}
-                onClick={() => handleRowClick(player.gameName, player.tagLine)}
-                className="relative overflow-hidden kraken-card p-3.5 active:scale-[0.99] transition-all cursor-pointer hover:border-kraken-purple/60 telemetry-nums"
-              >
-                {index < 3 && (
-                  <div className={`absolute top-0 left-0 w-1 h-full ${
-                    index === 0 ? 'bg-amber-400' : 
-                    index === 1 ? 'bg-slate-300' : 
-                    'bg-amber-600'
-                  }`} />
-                )}
-                
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center space-x-3 min-w-0">
-                    <span className={`text-lg font-bold w-7 text-center shrink-0 ${getRankStyle(index)}`}>
-                      {index + 1}
-                    </span>
-                    <div className="min-w-0">
-                      <h3 className="text-kraken-text font-bold text-sm truncate">
-                        {player.gameName}
-                        <span className="text-kraken-muted font-normal text-xs ml-1">#{player.tagLine}</span>
-                      </h3>
-                      <p className="text-kraken-purple-text font-bold text-xs">{player.leaguePoints.toLocaleString()} LP</p>
-                    </div>
-                  </div>
-                  
-                  <div className="text-right shrink-0">
-                    <div className={`text-sm font-bold ${Number(winRate) >= 50 ? 'text-kraken-green' : 'text-kraken-muted'}`}>{winRate}% WR</div>
-                    <div className="text-[11px] text-kraken-muted">{player.wins}W - {player.losses}L</div>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-          {visibleCount < leaderboard.length && (
-            <div className="py-4 text-center text-kraken-muted text-xs animate-pulse">
-              Loading more...
-            </div>
-          )}
-        </div>
-
-        {/* Desktop View: Scrollable Table */}
-        <div className="hidden md:flex flex-col flex-1 overflow-hidden kraken-card rounded-2xl">
-          <div className="overflow-x-auto flex-shrink-0">
-            <table className="w-full text-left border-collapse">
-              <thead className="bg-kraken-elevated text-kraken-muted text-[11px] uppercase tracking-wider font-bold sticky top-0 z-10 border-b border-kraken-border">
-                <tr>
-                  <th className="px-6 py-3.5 text-center w-20">Rank</th>
-                  <th className="px-6 py-3.5">Summoner</th>
-                  <th className="px-6 py-3.5 text-right">LP</th>
-                  <th className="px-6 py-3.5 text-center">Win Rate</th>
-                  <th className="px-6 py-3.5 text-right">Games</th>
-                </tr>
-              </thead>
-            </table>
-          </div>
-          
-          {/* Scrollable Body */}
-          <div 
-            ref={scrollContainerRef}
-            onScroll={handleScroll}
-            className="flex-1 overflow-y-auto"
-          >
-            <table className="w-full text-left border-collapse telemetry-nums">
-              <tbody className="divide-y divide-kraken-border">
-                {visibleLeaderboard.map((player, index) => {
-                  const totalGames = player.wins + player.losses;
-                  const winRate = totalGames > 0 ? ((player.wins / totalGames) * 100).toFixed(1) : '0.0';
-                  
-                  return (
-                    <tr 
-                      key={`${player.gameName}-${player.tagLine}-${index}`}
-                      onClick={() => handleRowClick(player.gameName, player.tagLine)}
-                      className="hover:bg-kraken-hover transition-colors cursor-pointer group"
-                    >
-                      <td className="px-6 py-3.5 text-center w-20">
-                        <span className={`font-bold text-base ${getRankStyle(index)}`}>
-                          {index + 1}
-                        </span>
-                      </td>
-                      <td className="px-6 py-3.5 font-sans">
-                        <div className="flex items-center">
-                          <span className="text-kraken-text font-semibold text-sm group-hover:text-kraken-purple-text transition-colors">
-                            {player.gameName}
-                          </span>
-                          <span className="text-kraken-muted text-xs ml-1.5 telemetry-nums">#{player.tagLine}</span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-3.5 text-right font-bold text-kraken-purple-text text-sm">
-                        {player.leaguePoints.toLocaleString()} LP
-                      </td>
-                      <td className="px-6 py-3.5 text-center">
-                        <div className="inline-flex flex-col items-center">
-                          <span className={`text-xs font-bold ${Number(winRate) >= 50 ? 'text-kraken-green' : 'text-kraken-muted'}`}>
-                            {winRate}%
-                          </span>
-                          <div className="w-16 h-1.5 bg-kraken-elevated rounded-full mt-1 overflow-hidden">
-                            <div 
-                              className={`h-full rounded-full ${Number(winRate) >= 50 ? 'bg-kraken-green' : 'bg-kraken-muted'}`} 
-                              style={{ width: `${winRate}%` }}
-                            />
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-3.5 text-right text-xs font-semibold text-kraken-muted">
-                        <span className="text-kraken-green">{player.wins}W</span>
-                        <span className="mx-1">/</span>
-                        <span className="text-rose-400">{player.losses}L</span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-            {visibleCount < leaderboard.length && (
-              <div className="py-4 text-center text-kraken-muted text-xs animate-pulse">
-                Loading more...
-              </div>
-            )}
-            <Footer />
-          </div>
-        </div>
-      </div>
-    );
-  };
+  const sortArrow = (f: SortField) => (sortBy.field === f ? (sortBy.desc ? ' ↓' : ' ↑') : '');
+  const regionLabel = REGION_DISPLAY[region.toUpperCase()] ?? region.replace(/[0-9]/g, '');
 
   return (
-    <div className="flex-1 h-full overflow-hidden w-full bg-kraken-bg text-kraken-text">
-      <SEO title="Challenger Leaderboard | Summoner Searcher" description="View the League of Legends Challenger leaderboards, top players, and rankings across all regions." />
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col items-center h-full">
-        
-        {/* Header Section + Region Selector */}
-        <div className="w-full max-w-6xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 flex-shrink-0">
+    <div className="flex-1 w-full bg-kraken-bg text-kraken-text">
+      <SEO
+        title="Challenger Leaderboard | Summoner Searcher"
+        description="View the League of Legends Challenger Ranked Solo/Duo leaderboards, LP standings, and live SoloQ status."
+      />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-4">
+        {/* Header + Region Switch */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-kraken-text tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-kraken-text">
               Challenger Leaderboard
             </h1>
-            <p className="text-kraken-muted text-xs sm:text-sm">
-              Top performing summoners in {region.replace(/[0-9]/g, '')} · Click any row to open profile
+            <p className="text-xs sm:text-sm text-kraken-muted mt-0.5">
+              {regionLabel} Ranked Solo/Duo · Click any player to open their profile
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <div className="inline-flex items-center rounded-xl bg-kraken-surface p-1 border border-kraken-border">
-              {[
-                { id: 'EUW1', label: 'EUW' },
-                { id: 'NA1', label: 'NA' },
-                { id: 'KR', label: 'KR' },
-              ].map((r) => (
-                <button
-                  key={r.id}
-                  type="button"
-                  onClick={() => setRegion(r.id)}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors ${
-                    region === r.id
-                      ? 'bg-kraken-purple text-white shadow-xs'
-                      : 'text-kraken-muted hover:text-kraken-text'
-                  }`}
-                >
-                  {r.label}
-                </button>
-              ))}
-            </div>
-            <select
-              id="region-select"
-              aria-label="Select Region"
-              value={region}
-              onChange={(e) => setRegion(e.target.value)}
-              className="sr-only"
-            >
-              <option value="EUW1">EUW</option>
-              <option value="NA1">NA</option>
-              <option value="KR">KR</option>
-            </select>
+          <div className="inline-flex items-center rounded-xl bg-kraken-surface p-1 border border-kraken-border self-start md:self-auto">
+            {[
+              { id: 'EUW1', label: 'EUW' },
+              { id: 'NA1', label: 'NA' },
+              { id: 'KR', label: 'KR' },
+            ].map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                onClick={() => setRegion(r.id)}
+                className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors ${
+                  region === r.id ? 'bg-kraken-purple text-white shadow-xs' : 'text-kraken-muted hover:text-kraken-text'
+                }`}
+              >
+                {r.label}
+              </button>
+            ))}
           </div>
         </div>
 
-        {renderLeaderboard()}
+        {/* Search & Count Toolbar */}
+        <div className="kraken-card p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs text-kraken-muted font-medium">
+            <span>Top {entries.length || 0} Challenger players</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search Riot ID..."
+              aria-label="Search Riot ID"
+              className="kraken-input px-3 py-1.5 text-xs w-full sm:w-64"
+            />
+            <span className="text-[11px] font-bold text-kraken-muted whitespace-nowrap telemetry-nums">
+              {rows.length} shown
+            </span>
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="space-y-2.5">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="h-14 kraken-card animate-pulse" />
+            ))}
+          </div>
+        ) : error ? (
+          <div className="kraken-card p-8 text-center space-y-3">
+            <p className="text-sm font-semibold text-kraken-text">{error}</p>
+            <button
+              type="button"
+              onClick={() => setReloadTick((t) => t + 1)}
+              className="px-4 py-2 rounded-lg bg-kraken-purple text-white text-xs font-bold hover:opacity-90 transition-opacity"
+            >
+              Retry
+            </button>
+          </div>
+        ) : rows.length === 0 ? (
+          <div className="kraken-card p-8 text-center text-sm text-kraken-muted">
+            {entries.length === 0 ? 'No Challenger entries available for this region right now.' : 'No summoners match your search.'}
+          </div>
+        ) : (
+          <>
+            {/* Desktop Pro Scoreboard Table with Sticky Header */}
+            <div className="hidden md:block kraken-card overflow-hidden">
+              <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-270px)]">
+                <table className="w-full text-left border-collapse telemetry-nums">
+                  <thead className="sticky top-0 z-10 bg-kraken-elevated border-b border-kraken-border text-[11px] font-bold uppercase tracking-wider text-kraken-muted">
+                    <tr>
+                      <th className="px-4 py-3 w-20 text-center">
+                        <button type="button" onClick={() => toggleSort('rank')} className="hover:text-kraken-text">
+                          Rank{sortArrow('rank')}
+                        </button>
+                      </th>
+                      <th className="px-4 py-3">Summoner</th>
+                      <th className="px-4 py-3 text-right">
+                        <button type="button" onClick={() => toggleSort('lp')} className="hover:text-kraken-text">
+                          LP{sortArrow('lp')}
+                        </button>
+                      </th>
+                      <th className="px-4 py-3 text-center">
+                        <button type="button" onClick={() => toggleSort('wr')} className="hover:text-kraken-text">
+                          Win Rate{sortArrow('wr')}
+                        </button>
+                      </th>
+                      <th className="px-4 py-3 text-right">
+                        <button type="button" onClick={() => toggleSort('games')} className="hover:text-kraken-text">
+                          Games{sortArrow('games')}
+                        </button>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-kraken-border text-sm">
+                    {rows.map(({ entry, baseRank }) => {
+                      const total = entry.wins + entry.losses;
+                      const wr = total > 0 ? ((entry.wins / total) * 100).toFixed(1) : '0.0';
+                      const isLive = isPlayerLiveSoloQ(entry);
+                      return (
+                        <tr
+                          key={`${entry.gameName}-${entry.tagLine}-${baseRank}`}
+                          onClick={() => handlePlayerClick(entry.gameName, entry.tagLine)}
+                          className="hover:bg-kraken-hover cursor-pointer transition-colors"
+                        >
+                          <td className="px-4 py-3 text-center font-extrabold text-kraken-muted">#{baseRank}</td>
+                          <td className="px-4 py-3 font-sans">
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                              <span className="font-bold text-kraken-text break-words [overflow-wrap:anywhere]">
+                                {entry.gameName}
+                                <span className="text-xs font-normal text-kraken-muted ml-1 telemetry-nums">
+                                  #{entry.tagLine}
+                                </span>
+                              </span>
+                              {isLive && <LiveBadge compact />}
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 text-right font-extrabold text-kraken-purple-text whitespace-nowrap">
+                            {entry.leaguePoints.toLocaleString()} LP
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="flex flex-col items-center">
+                              <span className={`text-xs font-bold ${Number(wr) >= 55 ? 'text-kraken-green' : 'text-kraken-text'}`}>
+                                {wr}%
+                              </span>
+                              <div className="w-20 h-1.5 rounded-full bg-kraken-elevated mt-1 overflow-hidden">
+                                <div className="h-full rounded-full bg-kraken-green" style={{ width: `${wr}%` }} />
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 text-right text-xs font-semibold whitespace-nowrap">
+                            <span className="text-kraken-green">{entry.wins}W</span>
+                            <span className="text-kraken-muted mx-1">/</span>
+                            <span className="text-rose-400">{entry.losses}L</span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Mobile Pro Cards (390px) */}
+            <div className="md:hidden space-y-2.5 telemetry-nums">
+              {rows.map(({ entry, baseRank }) => {
+                const total = entry.wins + entry.losses;
+                const wr = total > 0 ? ((entry.wins / total) * 100).toFixed(1) : '0.0';
+                const isLive = isPlayerLiveSoloQ(entry);
+                return (
+                  <button
+                    key={`${entry.gameName}-${entry.tagLine}-${baseRank}`}
+                    type="button"
+                    onClick={() => handlePlayerClick(entry.gameName, entry.tagLine)}
+                    className="w-full kraken-card p-3.5 text-left space-y-2 hover:border-kraken-purple transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+                        <span className="text-sm font-extrabold text-kraken-muted shrink-0">#{baseRank}</span>
+                        <span className="font-bold text-sm text-kraken-text font-sans break-words [overflow-wrap:anywhere]">
+                          {entry.gameName}
+                          <span className="text-xs font-normal text-kraken-muted ml-1 telemetry-nums">
+                            #{entry.tagLine}
+                          </span>
+                        </span>
+                        {isLive && <LiveBadge compact />}
+                      </div>
+                      <span className="text-sm font-extrabold text-kraken-purple-text shrink-0 whitespace-nowrap">
+                        {entry.leaguePoints.toLocaleString()} LP
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between text-xs pt-1 border-t border-kraken-border/60">
+                      <span className={`font-bold ${Number(wr) >= 55 ? 'text-kraken-green' : 'text-kraken-text'}`}>
+                        {wr}% Win Rate
+                      </span>
+                      <span className="font-semibold">
+                        <span className="text-kraken-green">{entry.wins}W</span>
+                        <span className="text-kraken-muted mx-1">/</span>
+                        <span className="text-rose-400">{entry.losses}L</span>
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
+
+        <Footer />
       </div>
     </div>
   );
