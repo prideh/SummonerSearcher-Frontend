@@ -158,7 +158,7 @@ const DashboardPage = () => {
             <div className="kraken-card p-3">
               <div className="text-[10px] font-bold uppercase tracking-wider text-kraken-muted">Rank #1 LP</div>
               <div className="text-lg font-bold text-kraken-purple-text mt-0.5">{topLp.toLocaleString()} LP</div>
-              <div className="text-[11px] text-kraken-muted truncate">{leaderboard[0]?.gameName}</div>
+              <div className="text-[11px] text-kraken-muted truncate" title={leaderboard[0]?.gameName}>{leaderboard[0]?.gameName}</div>
             </div>
             <div className="kraken-card p-3">
               <div className="text-[10px] font-bold uppercase tracking-wider text-kraken-muted">Ladder Avg WR</div>

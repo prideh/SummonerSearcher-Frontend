@@ -175,7 +175,7 @@ const PlayerStats: React.FC<PlayerStatsProps> = ({ participant, onPlayerClick, i
   if (isOpponent) {
     return (
       <div
-        className="grid grid-cols-[auto_auto_1fr_auto] gap-x-2.5 items-center w-full cursor-pointer group telemetry-nums"
+        className="flex items-center gap-2.5 w-full min-w-0 cursor-pointer group telemetry-nums"
         onClick={(e) => {
           e.stopPropagation();
           if (onPlayerClick && riotIdGameName && riotIdTagline) {
@@ -195,36 +195,37 @@ const PlayerStats: React.FC<PlayerStatsProps> = ({ participant, onPlayerClick, i
         }}
         aria-label={`View profile for ${riotIdGameName}`}
       >
-        <img
-          src={`${CDN_URL}/img/champion/${getCorrectChampionName(championName)}.png`}
-          alt={`${championName} Champion Icon`}
-          loading="lazy"
-          className="w-14 h-14 rounded-lg border border-slate-300 dark:border-slate-700 group-hover:border-sky-500 dark:group-hover:border-cyan-400 transition-colors shrink-0"
-          data-tooltip-id="player-name-tooltip"
-          data-tooltip-content={championName}
-        />
-        {!condensed && (
-          <>
-            <div className="flex flex-col space-y-1 shrink-0">
-              <SummonerSpellIcon spellId={summoner1Id} className="w-6 h-6" />
-              <SummonerSpellIcon spellId={summoner2Id} className="w-6 h-6" />
-            </div>
-            <div className="flex flex-col justify-center min-w-0">
-              <div className="truncate" title={`${riotIdGameName}#${riotIdTagline}`}>
-                <span className="font-bold text-slate-800 dark:text-slate-200 group-hover:text-sky-600 dark:group-hover:text-cyan-400 transition-colors">
-                  {riotIdGameName}
-                </span>
-                <span className="text-slate-400 dark:text-slate-500 text-xs ml-1">#{riotIdTagline}</span>
+        <div className="flex items-center space-x-1.5 shrink-0">
+          <img
+            src={`${CDN_URL}/img/champion/${getCorrectChampionName(championName)}.png`}
+            alt={`${championName} Champion Icon`}
+            loading="lazy"
+            className="w-14 h-14 rounded-lg border border-slate-300 dark:border-slate-700 group-hover:border-sky-500 dark:group-hover:border-cyan-400 transition-colors shrink-0"
+            data-tooltip-id="player-name-tooltip"
+            data-tooltip-content={championName}
+          />
+          {!condensed && (
+            <>
+              <div className="flex flex-col space-y-1 shrink-0">
+                <SummonerSpellIcon spellId={summoner1Id} className="w-6 h-6" />
+                <SummonerSpellIcon spellId={summoner2Id} className="w-6 h-6" />
               </div>
-              <div className="flex space-x-1 mt-1">
-                <RuneIcon runeId={primaryRune} isKeystone={true} className="w-5 h-5" />
-                <RuneIcon runeId={secondaryPath} className="w-5 h-5" />
+              <div className="flex flex-col space-y-1 shrink-0">
+                <RuneIcon runeId={primaryRune} isKeystone={true} className="w-6 h-6" />
+                <RuneIcon runeId={secondaryPath} className="w-6 h-6" />
               </div>
-            </div>
-          </>
-        )}
-        {!condensed && (
-          <div className="text-center min-h-[92px] flex flex-col justify-center">
+            </>
+          )}
+        </div>
+        <div className="flex-1 min-w-0 flex flex-col justify-center">
+          <div className="truncate text-xs" title={`${riotIdGameName}#${riotIdTagline}`}>
+            <span className="font-bold text-slate-800 dark:text-slate-200 group-hover:text-sky-600 dark:group-hover:text-cyan-400 transition-colors">
+              {riotIdGameName}
+            </span>
+            <span className="text-slate-400 dark:text-slate-500 ml-1">#{riotIdTagline}</span>
+          </div>
+          {!condensed && (
+            <div className="mt-0.5 flex flex-col">
             <p className="text-base font-extrabold text-slate-900 dark:text-slate-100 whitespace-nowrap tracking-tight">
               <span className="text-emerald-600 dark:text-emerald-400">{kills}</span>
               <span className="text-slate-400 dark:text-slate-500 mx-0.5">/</span>
@@ -269,8 +270,9 @@ const PlayerStats: React.FC<PlayerStatsProps> = ({ participant, onPlayerClick, i
                 <p className="text-[10px] font-extrabold text-amber-700 dark:text-amber-300 bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.5 rounded inline-block">Solo Kills: {challenges?.soloKills}</p>
               </div>
             )}
-          </div>
-        )}
+            </div>
+          )}
+        </div>
       </div>
     );
   }

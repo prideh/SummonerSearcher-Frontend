@@ -208,7 +208,7 @@ export const PowerSpikeTooltip = ({ active, payload, label }: CustomTooltipProps
                     className="flex items-center gap-1 bg-gray-100 dark:bg-gray-800/80 px-1.5 py-0.5 rounded text-[10px] text-gray-700 dark:text-gray-200"
                   >
                     <ItemIcon itemId={itemId} className="w-4 h-4 rounded shrink-0" />
-                    <span className="truncate max-w-[110px]">{itemMap?.[itemId]?.name ?? `Item ${itemId}`}</span>
+                    <span>{itemMap?.[itemId]?.name ?? `Item ${itemId}`}</span>
                   </div>
                 ))}
               </div>
@@ -224,7 +224,7 @@ export const PowerSpikeTooltip = ({ active, payload, label }: CustomTooltipProps
                     className="flex items-center gap-1 bg-gray-100 dark:bg-gray-800/80 px-1.5 py-0.5 rounded text-[10px] text-gray-700 dark:text-gray-200"
                   >
                     <ItemIcon itemId={itemId} className="w-4 h-4 rounded shrink-0" />
-                    <span className="truncate max-w-[110px]">{itemMap?.[itemId]?.name ?? `Item ${itemId}`}</span>
+                    <span>{itemMap?.[itemId]?.name ?? `Item ${itemId}`}</span>
                   </div>
                 ))}
               </div>

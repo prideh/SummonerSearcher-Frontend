@@ -49,7 +49,7 @@ const RunesTab: React.FC<RunesTabProps> = ({ match, puuid, onPlayerClick }) => {
                 onClick={() => onPlayerClick(player.riotIdGameName!, player.riotIdTagline!)}
               >
                 <img src={`${CDN_URL}/img/champion/${getCorrectChampionName(player.championName)}.png`} loading="lazy" alt={player.championName} className="w-8 h-8 rounded-md border border-kraken-border" />
-                <span className="font-bold text-xs text-kraken-text truncate group-hover:text-kraken-purple-text">{player.riotIdGameName}</span>
+                <span className="font-bold text-xs text-kraken-text truncate group-hover:text-kraken-purple-text" title={`${player.riotIdGameName}#${player.riotIdTagline}`}>{player.riotIdGameName}</span>
               </div>
               {/* Mobile View: Single row of runes */}
               <div className="flex md:hidden justify-start items-center space-x-1.5">
