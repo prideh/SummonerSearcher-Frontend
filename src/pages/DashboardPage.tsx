@@ -1,8 +1,14 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useAuthStore } from '../store/authStore';
+import { useDataDragonStore } from '../store/dataDragonStore';
 import { useNavigate } from 'react-router-dom';
-import { getLeaderboard } from '../api/riot';
+import {
+  getLeaderboard,
+  getLeaderboardEnrichmentBatch,
+  type LeaderboardEnrichmentEntry,
+} from '../api/riot';
 import { toUrlRegion } from '../utils/regionUtils';
+import { getCorrectChampionName } from '../utils/championNameHelper';
 import { useLiveStatuses, buildLiveStatusKey } from '../hooks/useLiveStatuses';
 import { LiveBadge } from '../components/LiveBadge';
 import SEO from '../components/SEO';
@@ -17,7 +23,7 @@ interface LeaderboardEntry {
   rank: string;
 }
 
-type SortField = 'rank' | 'lp' | 'wr' | 'games';
+type SortField = 'rank' | 'lp' | 'wr' | 'games' | 'delta';
 
 const REGION_DISPLAY: Record<string, string> = {
   EUW1: 'EUW',
@@ -27,8 +33,36 @@ const REGION_DISPLAY: Record<string, string> = {
 
 const SOLOQ_QUEUE_ID = 420;
 
+const Sparkline = ({ points, positive }: { points: number[]; positive: boolean }) => {
+  const min = Math.min(...points);
+  const max = Math.max(...points);
+  const span = Math.max(1, max - min);
+  const w = 56;
+  const h = 18;
+  const coords = points
+    .map((val, i) => {
+      const x = (i / Math.max(1, points.length - 1)) * w;
+      const y = h - ((val - min) / span) * (h - 4) - 2;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(' ');
+  return (
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="overflow-visible shrink-0" aria-hidden="true">
+      <polyline
+        fill="none"
+        stroke={positive ? '#10b981' : '#f43f5e'}
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        points={coords}
+      />
+    </svg>
+  );
+};
+
 const DashboardPage = () => {
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
+  const [enrichments, setEnrichments] = useState<Record<string, LeaderboardEnrichmentEntry>>({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reloadTick, setReloadTick] = useState(0);
@@ -37,6 +71,7 @@ const DashboardPage = () => {
 
   const region = useAuthStore((state) => state.region);
   const setRegion = useAuthStore((state) => state.setRegion);
+  const cdnUrl = useDataDragonStore((state) => state.cdnUrl);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -44,6 +79,7 @@ const DashboardPage = () => {
     const load = async () => {
       setLoading(true);
       setError(null);
+      setEnrichments({});
       try {
         const res = await getLeaderboard(region, controller.signal);
         if (!Array.isArray(res?.entries)) {
@@ -56,7 +92,11 @@ const DashboardPage = () => {
       } catch (err) {
         if (controller.signal.aborted) return;
         setEntries([]);
-        setError(err instanceof TypeError ? 'Failed to process leaderboard data.' : 'Could not load Challenger leaderboard right now.');
+        setError(
+          err instanceof TypeError
+            ? 'Failed to process leaderboard data.'
+            : 'Could not load Challenger leaderboard right now.'
+        );
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }
@@ -64,6 +104,28 @@ const DashboardPage = () => {
     load();
     return () => controller.abort();
   }, [region, reloadTick]);
+
+  // Batched cache-only enrichment for the top 20 visible rows (0 extra Riot API calls)
+  useEffect(() => {
+    if (entries.length === 0) return;
+    if (typeof getLeaderboardEnrichmentBatch !== 'function') return;
+    const controller = new AbortController();
+    const top20 = entries.slice(0, 20).map((p) => ({
+      gameName: p.gameName,
+      tagLine: p.tagLine,
+      leaguePoints: p.leaguePoints,
+    }));
+    getLeaderboardEnrichmentBatch(region, top20, controller.signal)
+      .then((res) => {
+        if (!controller.signal.aborted && res?.enrichments) {
+          setEnrichments(res.enrichments);
+        }
+      })
+      .catch(() => {
+        // Graceful fallback: leave role/champions/trend as collecting/unavailable
+      });
+    return () => controller.abort();
+  }, [entries, region]);
 
   const top20LiveQueries = useMemo(
     () =>
@@ -89,6 +151,18 @@ const DashboardPage = () => {
     [liveStatuses, region]
   );
 
+  const getEnrichmentFor = useCallback(
+    (entry: LeaderboardEntry): LeaderboardEnrichmentEntry | undefined => {
+      const key = buildLiveStatusKey({
+        region,
+        gameName: entry.gameName,
+        tagLine: entry.tagLine,
+      });
+      return enrichments[key];
+    },
+    [enrichments, region]
+  );
+
   const handlePlayerClick = useCallback(
     (gameName: string, tagLine: string) => {
       if (gameName && tagLine) {
@@ -112,6 +186,14 @@ const DashboardPage = () => {
     const getVal = (item: { entry: LeaderboardEntry; baseRank: number }, f: SortField) => {
       if (f === 'rank') return item.baseRank;
       if (f === 'lp') return item.entry.leaguePoints;
+      if (f === 'delta') {
+        const key = buildLiveStatusKey({
+          region,
+          gameName: item.entry.gameName,
+          tagLine: item.entry.tagLine,
+        });
+        return enrichments[key]?.lpDelta24h ?? Number.NEGATIVE_INFINITY;
+      }
       if (f === 'games') return item.entry.wins + item.entry.losses;
       const g = item.entry.wins + item.entry.losses;
       return g > 0 ? item.entry.wins / g : 0;
@@ -120,7 +202,7 @@ const DashboardPage = () => {
       const diff = getVal(b, sortBy.field) - getVal(a, sortBy.field);
       return sortBy.desc ? diff : -diff;
     });
-  }, [entries, query, sortBy]);
+  }, [entries, query, sortBy, enrichments, region]);
 
   const sortArrow = (f: SortField) => (sortBy.field === f ? (sortBy.desc ? ' ↓' : ' ↑') : '');
   const regionLabel = REGION_DISPLAY[region.toUpperCase()] ?? region.replace(/[0-9]/g, '');
@@ -129,7 +211,7 @@ const DashboardPage = () => {
     <div className="flex-1 w-full bg-kraken-bg text-kraken-text">
       <SEO
         title="Challenger Leaderboard | Summoner Searcher"
-        description="View the League of Legends Challenger Ranked Solo/Duo leaderboards, LP standings, and live SoloQ status."
+        description="View the League of Legends Challenger Ranked Solo/Duo leaderboards, LP standings, champion pools, and live SoloQ status."
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-4">
         {/* Header + Region Switch */}
@@ -202,7 +284,9 @@ const DashboardPage = () => {
           </div>
         ) : rows.length === 0 ? (
           <div className="kraken-card p-8 text-center text-sm text-kraken-muted">
-            {entries.length === 0 ? 'No Challenger entries available for this region right now.' : 'No summoners match your search.'}
+            {entries.length === 0
+              ? 'No Challenger entries available for this region right now.'
+              : 'No summoners match your search.'}
           </div>
         ) : (
           <>
@@ -212,15 +296,21 @@ const DashboardPage = () => {
                 <table className="w-full text-left border-collapse telemetry-nums">
                   <thead className="sticky top-0 z-10 bg-kraken-elevated border-b border-kraken-border text-[11px] font-bold uppercase tracking-wider text-kraken-muted">
                     <tr>
-                      <th className="px-4 py-3 w-20 text-center">
+                      <th className="px-4 py-3 w-16 text-center">
                         <button type="button" onClick={() => toggleSort('rank')} className="hover:text-kraken-text">
                           Rank{sortArrow('rank')}
                         </button>
                       </th>
                       <th className="px-4 py-3">Summoner</th>
+                      <th className="px-4 py-3">Role &amp; Pool</th>
                       <th className="px-4 py-3 text-right">
                         <button type="button" onClick={() => toggleSort('lp')} className="hover:text-kraken-text">
                           LP{sortArrow('lp')}
+                        </button>
+                      </th>
+                      <th className="px-4 py-3 text-center">
+                        <button type="button" onClick={() => toggleSort('delta')} className="hover:text-kraken-text">
+                          24h Trend{sortArrow('delta')}
                         </button>
                       </th>
                       <th className="px-4 py-3 text-center">
@@ -240,6 +330,10 @@ const DashboardPage = () => {
                       const total = entry.wins + entry.losses;
                       const wr = total > 0 ? ((entry.wins / total) * 100).toFixed(1) : '0.0';
                       const isLive = isPlayerLiveSoloQ(entry);
+                      const enr = getEnrichmentFor(entry);
+                      const hasTrend = enr?.lpDelta24h !== null && enr?.lpDelta24h !== undefined && (enr?.lpHistory?.length ?? 0) >= 2;
+                      const positive = (enr?.lpDelta24h ?? 0) >= 0;
+
                       return (
                         <tr
                           key={`${entry.gameName}-${entry.tagLine}-${baseRank}`}
@@ -258,8 +352,48 @@ const DashboardPage = () => {
                               {isLive && <LiveBadge compact />}
                             </div>
                           </td>
+                          <td className="px-4 py-3">
+                            <div className="flex items-center gap-2">
+                              {enr?.role ? (
+                                <span className="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-kraken-elevated border border-kraken-border text-kraken-muted">
+                                  {enr.role}
+                                </span>
+                              ) : (
+                                <span className="text-xs text-kraken-muted" title="Role derived once profile is cached">—</span>
+                              )}
+                              {enr?.champions && enr.champions.length > 0 ? (
+                                <div className="flex items-center gap-1">
+                                  {enr.champions.map((c) => (
+                                    <img
+                                      key={c}
+                                      src={`${cdnUrl}/img/champion/${getCorrectChampionName(c)}.png`}
+                                      alt={c}
+                                      title={c}
+                                      className="w-6 h-6 rounded-md border border-kraken-border object-cover shrink-0"
+                                    />
+                                  ))}
+                                </div>
+                              ) : enr?.role ? (
+                                <span className="text-xs text-kraken-muted">—</span>
+                              ) : null}
+                            </div>
+                          </td>
                           <td className="px-4 py-3 text-right font-extrabold text-kraken-purple-text whitespace-nowrap">
                             {entry.leaguePoints.toLocaleString()} LP
+                          </td>
+                          <td className="px-4 py-3">
+                            {hasTrend ? (
+                              <div className="flex items-center justify-center gap-2">
+                                <Sparkline points={enr!.lpHistory} positive={positive} />
+                                <span className={`text-xs font-bold ${positive ? 'text-kraken-green' : 'text-rose-400'}`}>
+                                  {positive ? `+${enr!.lpDelta24h}` : enr!.lpDelta24h}
+                                </span>
+                              </div>
+                            ) : (
+                              <div className="text-center text-xs text-kraken-muted whitespace-nowrap">
+                                — collecting
+                              </div>
+                            )}
                           </td>
                           <td className="px-4 py-3">
                             <div className="flex flex-col items-center">
@@ -290,6 +424,10 @@ const DashboardPage = () => {
                 const total = entry.wins + entry.losses;
                 const wr = total > 0 ? ((entry.wins / total) * 100).toFixed(1) : '0.0';
                 const isLive = isPlayerLiveSoloQ(entry);
+                const enr = getEnrichmentFor(entry);
+                const hasTrend = enr?.lpDelta24h !== null && enr?.lpDelta24h !== undefined && (enr?.lpHistory?.length ?? 0) >= 2;
+                const positive = (enr?.lpDelta24h ?? 0) >= 0;
+
                 return (
                   <button
                     key={`${entry.gameName}-${entry.tagLine}-${baseRank}`}
@@ -312,6 +450,38 @@ const DashboardPage = () => {
                         {entry.leaguePoints.toLocaleString()} LP
                       </span>
                     </div>
+
+                    {(enr?.role || (enr?.champions && enr.champions.length > 0) || hasTrend) && (
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5">
+                          {enr?.role ? (
+                            <span className="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-kraken-elevated border border-kraken-border text-kraken-muted">
+                              {enr.role}
+                            </span>
+                          ) : (
+                            <span className="text-xs text-kraken-muted">—</span>
+                          )}
+                          {enr?.champions?.map((c) => (
+                            <img
+                              key={c}
+                              src={`${cdnUrl}/img/champion/${getCorrectChampionName(c)}.png`}
+                              alt={c}
+                              className="w-6 h-6 rounded-md border border-kraken-border object-cover shrink-0"
+                            />
+                          ))}
+                        </div>
+                        {hasTrend ? (
+                          <div className="flex items-center gap-1.5">
+                            <Sparkline points={enr!.lpHistory} positive={positive} />
+                            <span className={`text-xs font-bold ${positive ? 'text-kraken-green' : 'text-rose-400'}`}>
+                              {positive ? `+${enr!.lpDelta24h}` : enr!.lpDelta24h}
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="text-[11px] text-kraken-muted">— collecting</span>
+                        )}
+                      </div>
+                    )}
 
                     <div className="flex items-center justify-between text-xs pt-1 border-t border-kraken-border/60">
                       <span className={`font-bold ${Number(wr) >= 55 ? 'text-kraken-green' : 'text-kraken-text'}`}>

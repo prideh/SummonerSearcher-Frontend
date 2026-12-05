@@ -7,6 +7,7 @@ import * as riotApi from '../api/riot';
 vi.mock('../api/riot', () => ({
   getLeaderboard: vi.fn(),
   getBatchLiveStatuses: vi.fn(),
+  getLeaderboardEnrichmentBatch: vi.fn(),
 }));
 
 describe('DashboardPage (Pro Ladder Scoreboard)', () => {
@@ -18,7 +19,7 @@ describe('DashboardPage (Pro Ladder Scoreboard)', () => {
     });
   });
 
-  it('renders real leaderboard entries and only shows LIVE badge for Ranked Solo/Duo (queueId 420)', async () => {
+  it('renders real leaderboard entries, SoloQ-only LIVE badge, and cache-only role/champions/trend with collecting fallback', async () => {
     vi.spyOn(riotApi, 'getLeaderboard').mockResolvedValue({
       entries: [
         { gameName: 'SoloQPlayer', tagLine: 'EUW', leaguePoints: 1600, wins: 150, losses: 100, rank: 'I' },
@@ -35,6 +36,14 @@ describe('DashboardPage (Pro Ladder Scoreboard)', () => {
       },
     });
 
+    vi.spyOn(riotApi, 'getLeaderboardEnrichmentBatch').mockResolvedValue({
+      enrichments: {
+        'EUW1:soloqplayer#euw': { role: 'JGL', champions: ['Elise', 'KhaZix'], lpDelta24h: 42, lpHistory: [1558, 1600] },
+        'EUW1:aramplayer#euw': { role: null, champions: ['Ahri'], lpDelta24h: null, lpHistory: [] },
+        'EUW1:offlineplayer#euw': { role: null, champions: [], lpDelta24h: null, lpHistory: [] },
+      },
+    });
+
     render(
       <MemoryRouter>
         <DashboardPage />
@@ -45,13 +54,14 @@ describe('DashboardPage (Pro Ladder Scoreboard)', () => {
       expect(screen.getAllByText('SoloQPlayer').length).toBeGreaterThan(0);
     });
 
-    // Both desktop table and mobile card render SoloQPlayer -> 2 live-badges total (1 per layout),
-    // and ZERO for AramPlayer (queueId 450) or OfflinePlayer.
     await waitFor(() => {
       expect(screen.getAllByTestId('live-badge')).toHaveLength(2);
     });
 
-    // Sticky header present on desktop table
+    expect(screen.getAllByText('JGL').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('+42').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('— collecting').length).toBeGreaterThan(0);
+
     const thead = document.querySelector('thead');
     expect(thead?.className).toContain('sticky');
     expect(thead?.className).toContain('top-0');

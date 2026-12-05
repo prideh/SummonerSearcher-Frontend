@@ -115,3 +115,35 @@ export const getBatchLiveStatuses = async (
   return response.data;
 };
 
+export interface LeaderboardEnrichmentPlayerQuery {
+  puuid?: string;
+  gameName?: string;
+  tagLine?: string;
+  leaguePoints?: number;
+}
+
+export interface LeaderboardEnrichmentEntry {
+  role: string | null;
+  champions: string[];
+  lpDelta24h: number | null;
+  lpHistory: number[];
+}
+
+export interface LeaderboardEnrichmentBatchResponse {
+  enrichments: Record<string, LeaderboardEnrichmentEntry>;
+}
+
+export const getLeaderboardEnrichmentBatch = async (
+  region: string,
+  players: LeaderboardEnrichmentPlayerQuery[],
+  signal?: AbortSignal
+): Promise<LeaderboardEnrichmentBatchResponse> => {
+  const response = await apiClient.post<LeaderboardEnrichmentBatchResponse>(
+    `/riot/leaderboards/challenger/${region}/enrichment/batch`,
+    { players },
+    { signal }
+  );
+  return response.data;
+};
+
+
