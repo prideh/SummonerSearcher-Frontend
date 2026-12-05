@@ -122,7 +122,7 @@ const MatchHistoryItem: React.FC<MatchHistoryItemProps> = ({ match, puuid, onPla
         onClick={() => setShowDetails(!showDetails)}
       >
         {/* Main content area that changes on expand/collapse */}
-        <div className={`flex-grow min-w-0 ${showDetails ? "flex items-center justify-between px-3 sm:px-4 py-2.5 text-sm" : "grid grid-cols-1 md:grid-cols-[125px_1fr_auto_1fr_auto] 2xl:grid-cols-[125px_1fr_auto_1fr_auto_185px] gap-3 items-center px-3.5 py-3 text-sm"}`}>
+        <div className={`flex-grow min-w-0 ${showDetails ? "flex items-center justify-between px-3 sm:px-4 py-2.5 text-sm" : "grid grid-cols-1 md:grid-cols-[105px_minmax(0,1fr)_auto_minmax(0,1fr)_auto] 2xl:grid-cols-[118px_minmax(0,1fr)_auto_minmax(0,1fr)_auto_185px] gap-2.5 items-center px-3.5 py-3 text-sm"}`}>
 
           {/* Title when expanded */}
           {showDetails && (

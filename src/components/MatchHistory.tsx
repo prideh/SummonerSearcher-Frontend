@@ -38,7 +38,7 @@ interface MatchHistoryProps {
 
 type OutcomeFilter = 'all' | 'win' | 'loss';
 
-const SHELF_COUNT = 5;
+const SHELF_COUNT = 3;
 
 /**
  * Renders a horizontal shelf of recent champion-art game cards
@@ -196,7 +196,7 @@ const MatchHistory: React.FC<MatchHistoryProps> = ({
             </span>
           </div>
 
-          <div className="flex gap-3.5 overflow-x-auto pb-2 snap-x">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {shelfMatches.map((match, idx) => {
               const p = match.info?.participants?.find((part) => part.puuid === puuid);
               if (!p) return null;
@@ -231,14 +231,14 @@ const MatchHistory: React.FC<MatchHistoryProps> = ({
                       setExpandedShelfMatchId(isSelected ? null : matchKey);
                     }
                   }}
-                  className={`w-[264px] sm:w-[278px] shrink-0 snap-start rounded-xl overflow-hidden bg-white dark:bg-[#14151a] border transition-all cursor-pointer telemetry-nums shadow-[0_4px_24px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.25)] ${
+                  className={`w-full min-w-0 rounded-xl overflow-hidden bg-white dark:bg-[#14151a] border transition-all cursor-pointer telemetry-nums shadow-[0_4px_24px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.25)] ${
                     isSelected
                       ? 'border-[#7132f5] ring-2 ring-[#7132f5]/30'
                       : 'border-[#dedee5] dark:border-[#686b82]/25 hover:border-[#7132f5]/60'
                   }`}
                 >
                   {/* Champion Splash Art Header */}
-                  <div className="relative h-28 w-full overflow-hidden bg-[#101114]">
+                  <div className="relative h-24 w-full overflow-hidden bg-[#101114]">
                     <img
                       src={`https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${getCorrectChampionName(
                         p.championName

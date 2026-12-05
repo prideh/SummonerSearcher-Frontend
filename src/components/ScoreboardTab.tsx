@@ -152,7 +152,7 @@ const TeamDetails: React.FC<{
               {/* Player (Champion, Name) */}
               <div className="flex items-center space-x-2 min-w-0 col-span-2 md:col-span-1">
                 <div className="shrink-0">
-                  <img src={`${CDN_URL}/img/champion/${getCorrectChampionName(p.championName)}.png`} loading="lazy" alt={p.championName} className="w-8 h-8 rounded-md border border-kraken-border" />
+                  <img src={`${CDN_URL}/img/champion/${getCorrectChampionName(p.championName)}.png`} loading="lazy" alt={p.championName} className="w-8 h-8 aspect-square object-cover shrink-0 rounded-md border border-kraken-border" />
                 </div>
                 <div className="hidden md:flex flex-col space-y-0.5 shrink-0">
                   <SummonerSpellIcon spellId={p.summoner1Id} className="w-4 h-4" />

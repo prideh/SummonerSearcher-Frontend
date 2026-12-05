@@ -92,36 +92,36 @@ const PlayerStats: React.FC<PlayerStatsProps> = ({ participant, onPlayerClick, i
   const playerStatsContent = (
     <>
       {/* Champion & Spells */}
-      <div className="flex items-center space-x-2">
+      <div className="flex items-center space-x-1.5 shrink-0">
         {!isOpponent && !condensed && (
-          <div className="w-5 h-5 hidden md:block shrink-0">
-            <RoleIcon role={teamPosition} className="w-5 h-5" />
+          <div className="w-4 h-4 hidden lg:block shrink-0">
+            <RoleIcon role={teamPosition} className="w-4 h-4" />
           </div>
         )}
         <img
           src={`${CDN_URL}/img/champion/${getCorrectChampionName(championName)}.png`}
           alt={`${championName} Champion Icon`}
           loading="lazy"
-          className="w-14 h-14 rounded-lg border border-slate-300 dark:border-slate-700 shadow-xs shrink-0"
+          className="w-12 h-12 sm:w-13 sm:h-13 aspect-square object-cover rounded-lg border border-slate-300 dark:border-slate-700 shadow-xs shrink-0"
           data-tooltip-id="player-name-tooltip"
           data-tooltip-content={championName}
         />
         {!condensed && (
           <>
             <div className="flex flex-col space-y-1 shrink-0">
-              <SummonerSpellIcon spellId={summoner1Id} className="w-6 h-6" />
-              <SummonerSpellIcon spellId={summoner2Id} className="w-6 h-6" />
+              <SummonerSpellIcon spellId={summoner1Id} className="w-5 h-5 sm:w-6 sm:h-6" />
+              <SummonerSpellIcon spellId={summoner2Id} className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
             <div className="flex flex-col space-y-1 shrink-0">
-              <RuneIcon runeId={primaryRune} isKeystone={true} className="w-6 h-6" />
-              <RuneIcon runeId={secondaryPath} className="w-6 h-6" />
+              <RuneIcon runeId={primaryRune} isKeystone={true} className="w-5 h-5 sm:w-6 sm:h-6" />
+              <RuneIcon runeId={secondaryPath} className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
           </>
         )}
       </div>
       {/* KDA */}
       {!condensed && (
-        <div className="text-center min-h-[92px] flex flex-col justify-center telemetry-nums">
+        <div className="text-center min-w-0 flex-1 flex flex-col justify-center telemetry-nums leading-tight">
           <p className="text-base font-extrabold text-slate-900 dark:text-slate-100 whitespace-nowrap tracking-tight">
             <span className="text-emerald-600 dark:text-emerald-400">{kills}</span>
             <span className="text-slate-400 dark:text-slate-500 mx-0.5">/</span>
@@ -200,19 +200,19 @@ const PlayerStats: React.FC<PlayerStatsProps> = ({ participant, onPlayerClick, i
             src={`${CDN_URL}/img/champion/${getCorrectChampionName(championName)}.png`}
             alt={`${championName} Champion Icon`}
             loading="lazy"
-            className="w-14 h-14 rounded-lg border border-slate-300 dark:border-slate-700 group-hover:border-sky-500 dark:group-hover:border-cyan-400 transition-colors shrink-0"
+            className="w-12 h-12 sm:w-13 sm:h-13 aspect-square object-cover rounded-lg border border-slate-300 dark:border-slate-700 group-hover:border-sky-500 dark:group-hover:border-cyan-400 transition-colors shrink-0"
             data-tooltip-id="player-name-tooltip"
             data-tooltip-content={championName}
           />
           {!condensed && (
             <>
               <div className="flex flex-col space-y-1 shrink-0">
-                <SummonerSpellIcon spellId={summoner1Id} className="w-6 h-6" />
-                <SummonerSpellIcon spellId={summoner2Id} className="w-6 h-6" />
+                <SummonerSpellIcon spellId={summoner1Id} className="w-5 h-5 sm:w-6 sm:h-6" />
+                <SummonerSpellIcon spellId={summoner2Id} className="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
               <div className="flex flex-col space-y-1 shrink-0">
-                <RuneIcon runeId={primaryRune} isKeystone={true} className="w-6 h-6" />
-                <RuneIcon runeId={secondaryPath} className="w-6 h-6" />
+                <RuneIcon runeId={primaryRune} isKeystone={true} className="w-5 h-5 sm:w-6 sm:h-6" />
+                <RuneIcon runeId={secondaryPath} className="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
             </>
           )}
@@ -279,7 +279,7 @@ const PlayerStats: React.FC<PlayerStatsProps> = ({ participant, onPlayerClick, i
 
   // Render the default layout for the main searched player.
   return (
-    <div className="flex items-center space-x-3 justify-between">
+    <div className="flex items-center gap-2 min-w-0 w-full">
       {playerStatsContent}
     </div>
   );
