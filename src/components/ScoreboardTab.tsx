@@ -170,12 +170,12 @@ const TeamDetails: React.FC<{
                   />
                 </div>
                 <div 
-                  className="truncate font-sans" 
+                  className="min-w-0 flex flex-wrap items-baseline gap-x-1 leading-snug font-sans" 
                   data-tooltip-id="player-name-tooltip"
                   data-tooltip-content={`${p.riotIdGameName}#${p.riotIdTagline}`}
                 >
-                  <span className={`font-bold ${p.puuid === searchedPlayerPuuid ? 'text-kraken-purple-text' : 'text-kraken-text'}`}>{p.riotIdGameName}</span>
-                  <span className="text-kraken-muted ml-1 telemetry-nums">#{p.riotIdTagline}</span>
+                  <span className={`font-bold break-words ${p.puuid === searchedPlayerPuuid ? 'text-kraken-purple-text' : 'text-kraken-text'}`}>{p.riotIdGameName}</span>
+                  <span className="text-kraken-muted whitespace-nowrap telemetry-nums">#{p.riotIdTagline}</span>
                 </div>
               </div>
 

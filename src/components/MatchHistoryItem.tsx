@@ -101,7 +101,7 @@ const MatchHistoryItem: React.FC<MatchHistoryItemProps> = ({ match, puuid, onPla
         onClick={() => setShowDetails(!showDetails)}
       >
         {/* Main content area — stays stable in place when expanded */}
-        <div className="flex-grow min-w-0 grid grid-cols-1 md:grid-cols-[105px_minmax(0,1fr)_auto_minmax(0,1fr)_auto] 2xl:grid-cols-[118px_minmax(0,1fr)_auto_minmax(0,1fr)_auto_185px] gap-2.5 items-center px-3.5 py-3 text-sm">
+        <div className="flex-grow min-w-0 grid grid-cols-1 md:grid-cols-[105px_minmax(0,1fr)_auto_minmax(0,1fr)] xl:grid-cols-[105px_minmax(0,1fr)_auto_minmax(0,1fr)_auto] 2xl:grid-cols-[118px_minmax(0,1fr)_auto_minmax(0,1fr)_auto_185px] gap-2.5 items-center px-3.5 py-3 text-sm">
 
           {/* Game Info */}
             <div className="flex justify-between items-center md:flex-col md:items-start md:justify-start pr-2 md:pr-0">
@@ -109,7 +109,7 @@ const MatchHistoryItem: React.FC<MatchHistoryItemProps> = ({ match, puuid, onPla
                 <p className={cn("text-xs font-extrabold uppercase tracking-wider", outcome.text)}>
                   {outcome.label}
                 </p>
-                <p className="font-extrabold text-slate-900 dark:text-slate-100 truncate text-sm mt-0.5">{getQueueType(queueId)}</p>
+                <p className="font-extrabold text-slate-900 dark:text-slate-100 text-sm mt-0.5">{getQueueType(queueId)}</p>
                 <p
                   className="text-[11px] text-slate-500 dark:text-slate-400"
                   data-tooltip-id="player-name-tooltip"
@@ -159,7 +159,7 @@ const MatchHistoryItem: React.FC<MatchHistoryItemProps> = ({ match, puuid, onPla
             </div>
 
           {/* Items */}
-            <div className="flex items-center justify-center">
+            <div className="col-span-full xl:col-span-1 flex items-center justify-center md:justify-start xl:justify-center pt-1.5 xl:pt-0 border-t border-slate-200/60 dark:border-slate-800/60 xl:border-t-0">
               <ItemList mainItems={mainItems} trinket={trinket} />
             </div>
 

@@ -143,27 +143,27 @@ const PlayerStats: React.FC<PlayerStatsProps> = ({ participant, onPlayerClick, i
           </p>
           {laneCsAt10 && laneCsAt10TooltipText && (
             <p
-              className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 leading-tight"
+              className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 leading-tight flex flex-wrap justify-center gap-x-1"
               data-testid="lane-cs-10"
               title={laneCsAt10TooltipText}
               data-tooltip-id="player-name-tooltip"
               data-tooltip-content={laneCsAt10TooltipText}
             >
-              CS@10: {laneCsAt10.actual}
+              <span className="whitespace-nowrap">CS@10: {laneCsAt10.actual}</span>
               {laneCsAt10.target !== null && (
                 <>
                   {' '}
-                  <span className="text-slate-400 dark:text-slate-500">
+                  <span className="text-slate-400 dark:text-slate-500 whitespace-nowrap">
                     / {laneCsAt10.target} target
                   </span>
                 </>
               )}
             </p>
           )}
-          <p className="text-xs font-bold text-rose-600 dark:text-rose-400 mt-0.5">KP: {killParticipation.toFixed(0)}%</p>
+          <p className="text-xs font-bold text-rose-600 dark:text-rose-400 mt-0.5 whitespace-nowrap">KP: {killParticipation.toFixed(0)}%</p>
           {(challenges?.soloKills ?? 0) > 0 && (
             <div className="mt-1">
-              <p className="text-[10px] font-extrabold text-amber-700 dark:text-amber-300 bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.5 rounded inline-block">Solo Kills: {challenges?.soloKills}</p>
+              <p className="text-[10px] font-extrabold text-amber-700 dark:text-amber-300 bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.5 rounded inline-block whitespace-nowrap">Solo Kills: {challenges?.soloKills}</p>
             </div>
           )}
         </div>
@@ -218,11 +218,11 @@ const PlayerStats: React.FC<PlayerStatsProps> = ({ participant, onPlayerClick, i
           )}
         </div>
         <div className="flex-1 min-w-0 flex flex-col justify-center">
-          <div className="truncate text-xs" title={`${riotIdGameName}#${riotIdTagline}`}>
-            <span className="font-bold text-slate-800 dark:text-slate-200 group-hover:text-sky-600 dark:group-hover:text-cyan-400 transition-colors">
+          <div className="flex flex-wrap items-baseline gap-x-1 leading-snug text-xs" title={`${riotIdGameName}#${riotIdTagline}`}>
+            <span className="font-bold text-slate-800 dark:text-slate-200 group-hover:text-sky-600 dark:group-hover:text-cyan-400 transition-colors break-words">
               {riotIdGameName}
             </span>
-            <span className="text-slate-400 dark:text-slate-500 ml-1">#{riotIdTagline}</span>
+            <span className="text-slate-400 dark:text-slate-500 whitespace-nowrap">#{riotIdTagline}</span>
           </div>
           {!condensed && (
             <div className="mt-0.5 flex flex-col">
@@ -239,7 +239,7 @@ const PlayerStats: React.FC<PlayerStatsProps> = ({ participant, onPlayerClick, i
               <p className={`text-xs font-extrabold ${getKdaColorClass(kda)} mt-0.5`}>{kda.toFixed(2)} KDA</p>
             )}
             <p
-              className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5"
+              className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5 whitespace-nowrap"
               data-tooltip-id="player-name-tooltip"
               data-tooltip-content={csTooltipContent}
             >
@@ -247,27 +247,27 @@ const PlayerStats: React.FC<PlayerStatsProps> = ({ participant, onPlayerClick, i
             </p>
             {laneCsAt10 && laneCsAt10TooltipText && (
               <p
-                className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 leading-tight"
+                className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 leading-tight flex flex-wrap gap-x-1"
                 data-testid="lane-cs-10"
                 title={laneCsAt10TooltipText}
                 data-tooltip-id="player-name-tooltip"
                 data-tooltip-content={laneCsAt10TooltipText}
               >
-                CS@10: {laneCsAt10.actual}
+                <span className="whitespace-nowrap">CS@10: {laneCsAt10.actual}</span>
                 {laneCsAt10.target !== null && (
                   <>
                     {' '}
-                    <span className="text-slate-400 dark:text-slate-500">
+                    <span className="text-slate-400 dark:text-slate-500 whitespace-nowrap">
                       / {laneCsAt10.target} target
                     </span>
                   </>
                 )}
               </p>
             )}
-            <p className="text-xs font-bold text-rose-600 dark:text-rose-400 mt-0.5">KP: {killParticipation.toFixed(0)}%</p>
+            <p className="text-xs font-bold text-rose-600 dark:text-rose-400 mt-0.5 whitespace-nowrap">KP: {killParticipation.toFixed(0)}%</p>
             {(challenges?.soloKills ?? 0) > 0 && (
               <div className="mt-1">
-                <p className="text-[10px] font-extrabold text-amber-700 dark:text-amber-300 bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.5 rounded inline-block">Solo Kills: {challenges?.soloKills}</p>
+                <p className="text-[10px] font-extrabold text-amber-700 dark:text-amber-300 bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.5 rounded inline-block whitespace-nowrap">Solo Kills: {challenges?.soloKills}</p>
               </div>
             )}
             </div>
