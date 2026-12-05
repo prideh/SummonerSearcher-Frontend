@@ -3,6 +3,8 @@ import { create } from 'zustand';
 interface ErrorState {
   showRateLimitError: boolean;
   setShowRateLimitError: (show: boolean) => void;
+  sessionExpiredMessage: string | null;
+  setSessionExpiredMessage: (message: string | null) => void;
 }
 
 /**
@@ -12,4 +14,6 @@ interface ErrorState {
 export const useErrorStore = create<ErrorState>((set) => ({
   showRateLimitError: false,
   setShowRateLimitError: (show: boolean) => set({ showRateLimitError: show }),
+  sessionExpiredMessage: null,
+  setSessionExpiredMessage: (message: string | null) => set({ sessionExpiredMessage: message }),
 }));

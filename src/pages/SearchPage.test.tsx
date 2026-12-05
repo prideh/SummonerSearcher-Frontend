@@ -422,4 +422,56 @@ describe('SearchPage', () => {
     expect(riotApi.getSummonerByName).toHaveBeenCalledTimes(1);
     expect(screen.queryByText(/Infinity/i)).not.toBeInTheDocument();
   });
+
+  it('auto-retries once on timeout and renders profile when retry succeeds', async () => {
+    const timeoutErr = Object.assign(new Error('timeout of 35000ms exceeded'), {
+      isAxiosError: true,
+      code: 'ECONNABORTED',
+    });
+    (riotApi.getSummonerByName as any)
+      .mockRejectedValueOnce(timeoutErr)
+      .mockResolvedValueOnce({
+        puuid: 'puuid-strompest',
+        gameName: 'Strompest',
+        tagLine: 'TTKAE',
+        summonerLevel: 500,
+        profileIconId: 1,
+        recentMatches: [],
+      });
+
+    render(
+      <MemoryRouter initialEntries={['/profile/na/Strompest-TTKAE']}>
+        <Routes>
+          <Route path="/profile/:region/:riotId" element={<SearchPage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('summoner-info')).toHaveTextContent('Strompest');
+    });
+    expect(riotApi.getSummonerByName).toHaveBeenCalledTimes(2);
+  });
+
+  it('exits Searching skeleton and shows timeout error with Retry button if retry also times out', async () => {
+    const timeoutErr = Object.assign(new Error('timeout of 35000ms exceeded'), {
+      isAxiosError: true,
+      code: 'ECONNABORTED',
+    });
+    (riotApi.getSummonerByName as any).mockRejectedValue(timeoutErr);
+
+    render(
+      <MemoryRouter initialEntries={['/profile/na/Strompest-TTKAE']}>
+        <Routes>
+          <Route path="/profile/:region/:riotId" element={<SearchPage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent(/timed out/i);
+    });
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+    expect(riotApi.getSummonerByName).toHaveBeenCalledTimes(2);
+  });
 });

@@ -40,6 +40,21 @@ export const formatWelcomeName = (
   return trimmedEmail;
 };
 
+export const isJwtExpired = (token: string | null | undefined, skewSeconds = 10): boolean => {
+  if (!token) return false;
+  const parts = token.split('.');
+  if (parts.length !== 3 || !parts[1]) return false;
+  try {
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+    const payload = JSON.parse(atob(padded)) as { exp?: unknown };
+    if (typeof payload.exp !== 'number') return false;
+    return payload.exp <= Math.floor(Date.now() / 1000) + skewSeconds;
+  } catch {
+    return false;
+  }
+};
+
 /**
  * Defines the structure of the authentication and user state managed by Zustand.
  */
@@ -69,6 +84,7 @@ interface AuthState {
     displayName?: string | null
   ) => void;
   logout: () => Promise<void>;
+  clearSession: () => void;
   update2FAStatus: (isEnabled: boolean) => void;
   setDarkMode: (enabled: boolean) => void;
   setDisplayName: (displayName: string | null) => void;
@@ -167,6 +183,18 @@ export const useAuthStore = create<AuthState>()(
           lastSearchedSummoner: null,
           starredProfile: null,
           searchInput: '',
+          recentSearches: [],
+        });
+      },
+      clearSession: () => {
+        inFlightStarSync = null;
+        set({
+          token: null,
+          isLoggedIn: false,
+          username: null,
+          displayName: null,
+          is2faEnabled: false,
+          starredProfile: null,
           recentSearches: [],
         });
       },
@@ -285,6 +313,11 @@ export const useAuthStore = create<AuthState>()(
           recentSearches: state.recentSearches,
           starredProfile: state.token ? null : state.starredProfile,
       }),
+      onRehydrateStorage: () => (state) => {
+        if (state && (state.isLoggedIn || state.token) && (!state.token || isJwtExpired(state.token))) {
+          state.clearSession();
+        }
+      },
     }
   )
 );

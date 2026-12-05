@@ -97,6 +97,8 @@ const SearchPage: React.FC = () => {
     }
   }, []);
 
+  const activeSearchIdRef = useRef(0);
+
   /**
    * Core function to perform a summoner search via the API.
    * @param name - The summoner's game name.
@@ -105,11 +107,19 @@ const SearchPage: React.FC = () => {
    * @param isRefresh - Whether this is a refresh operation (doesn't clear input)
    */
   const performSearch = useCallback(async (name: string, tag: string, searchRegion: string, isRefresh = false, signal?: AbortSignal) => {
+    const searchId = ++activeSearchIdRef.current;
     let longSearchTimeout: ReturnType<typeof setTimeout>;
     setLastSearchTarget({ name, tag, region: searchRegion });
     
     // Check if logged in to decide how to save recent search
     const loggedIn = useAuthStore.getState().isLoggedIn;
+
+    const isRetryableSearchError = (err: unknown): boolean => {
+      if (!axios.isAxiosError(err)) return false;
+      if (err.code === 'ECONNABORTED' || err.code === 'ERR_NETWORK' || err.code === 'ETIMEDOUT') return true;
+      const status = err.response?.status;
+      return typeof status === 'number' && status >= 500;
+    };
 
     try {
       setShowLongSearchMessage(false);
@@ -118,12 +128,21 @@ const SearchPage: React.FC = () => {
         setShowLongSearchMessage(true);
       }, 5000);
 
-      const apiData: Omit<SummonerData, 'region' | 'lastUpdated'> = await getSummonerByName(
-        searchRegion,
-        name,
-        tag,
-        signal
-      );
+      let apiData: Omit<SummonerData, 'region' | 'lastUpdated'>;
+      try {
+        apiData = await getSummonerByName(searchRegion, name, tag, signal);
+      } catch (firstErr) {
+        if (
+          signal?.aborted ||
+          axios.isCancel(firstErr) ||
+          (axios.isAxiosError(firstErr) && firstErr.code === 'ERR_CANCELED') ||
+          !isRetryableSearchError(firstErr)
+        ) {
+          throw firstErr;
+        }
+        apiData = await getSummonerByName(searchRegion, name, tag, signal);
+      }
+
       if (import.meta.env.DEV && (!apiData || typeof apiData !== 'object' || !('puuid' in apiData))) {
         const sample = buildSampleSummonerData(name, tag, searchRegion);
         setSummonerData(sample);
@@ -132,15 +151,21 @@ const SearchPage: React.FC = () => {
         setHasMore(false);
         return;
       }
+      const safeRecentMatches = Array.isArray(apiData.recentMatches) ? apiData.recentMatches : [];
       const updatedTimestamp = new Date().toISOString();
-      const fullData: SummonerData = { ...apiData, region: searchRegion, lastUpdated: updatedTimestamp };
+      const fullData: SummonerData = {
+        ...apiData,
+        recentMatches: safeRecentMatches,
+        region: searchRegion,
+        lastUpdated: updatedTimestamp,
+      };
       setSummonerData(fullData);
       setShowFullProfile(false); // Close profile on new search
       
       // Initialize matches and pagination
-      setMatches(fullData.recentMatches || []);
+      setMatches(safeRecentMatches);
       setPage(1);
-      setHasMore(fullData.recentMatches.length === 20); // If we got a full page, assume there's more
+      setHasMore(safeRecentMatches.length === 20); // If we got a full page, assume there's more
       
       setLastSearchedSummoner(fullData);
       
@@ -165,6 +190,11 @@ const SearchPage: React.FC = () => {
         setLastSearchedSummoner('NOT_FOUND');
         setError('NOT_FOUND');
       } else if (
+        axios.isAxiosError(err) &&
+        (err.code === 'ECONNABORTED' || err.code === 'ETIMEDOUT' || err.response?.status === 504)
+      ) {
+        setError('Profile search timed out while waiting for the Riot API. Please try again.');
+      } else if (
         import.meta.env.DEV &&
         axios.isAxiosError(err) &&
         (!err.response || err.response.status >= 500)
@@ -176,12 +206,10 @@ const SearchPage: React.FC = () => {
         setHasMore(false);
         setError(null);
       } else if (axios.isAxiosError(err)) {
-        if (err.response?.status === 504) {
-          setError('The Riot API is taking too long to respond. Please try again later.');
-        } else if (err.response?.data && typeof err.response.data === 'string') {
-             setError(err.response.data);
+        if (err.response?.data && typeof err.response.data === 'string') {
+          setError(err.response.data);
         } else {
-            setError(err.message);
+          setError(err.message);
         }
       } else if (err instanceof Error) {
         setError(err.message);
@@ -192,11 +220,11 @@ const SearchPage: React.FC = () => {
       clearTimeout(longSearchTimeout!); // Clear the timeout when the request completes or fails
       setShowLongSearchMessage(false); // Hide the message
 
-      if (!signal?.aborted) {
+      if (activeSearchIdRef.current === searchId) {
         setLoading(false);
         setRefreshing(false);
         // Clear the search input after search completes (but not on refresh)
-        if (!isRefresh) {
+        if (!isRefresh && !signal?.aborted) {
            setLocalSearchInput('');
         }
       }

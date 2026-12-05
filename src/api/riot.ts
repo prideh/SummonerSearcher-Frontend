@@ -23,10 +23,11 @@ export const getSummonerByName = async (
   summonerName: string,
   summonerTag: string,
   signal?: AbortSignal,
-  options?: { progressive?: boolean }
+  options?: { progressive?: boolean; timeoutMs?: number }
 ) => {
   const response = await apiClient.get(`/riot/summoner/${region}/${summonerName}/${summonerTag}`, {
     signal,
+    timeout: options?.timeoutMs ?? 35_000,
     params: options?.progressive === false ? undefined : { progressive: true },
   });
   

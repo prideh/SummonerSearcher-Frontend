@@ -220,4 +220,26 @@ describe('authStore starredProfile server & localStorage sync', () => {
     await useAuthStore.getState().logout();
     expect(useAuthStore.getState().displayName).toBeNull();
   });
+
+  it('detects expired JWTs and clears session cleanly via clearSession', async () => {
+    const { isJwtExpired } = await import('./authStore');
+    const encodePayload = (obj: Record<string, unknown>) =>
+      btoa(JSON.stringify(obj)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+    const expiredJwt = `header.${encodePayload({ exp: Math.floor(Date.now() / 1000) - 60 })}.sig`;
+    const validJwt = `header.${encodePayload({ exp: Math.floor(Date.now() / 1000) + 3600 })}.sig`;
+
+    expect(isJwtExpired(expiredJwt)).toBe(true);
+    expect(isJwtExpired(validJwt)).toBe(false);
+    expect(isJwtExpired('non-jwt-token')).toBe(false);
+
+    (userApi.getStarredProfile as any).mockResolvedValueOnce(null);
+    useAuthStore.getState().login(expiredJwt, 'mahdi@example.com', false, true, 'Mahdi');
+    expect(useAuthStore.getState().isLoggedIn).toBe(true);
+
+    useAuthStore.getState().clearSession();
+    expect(useAuthStore.getState().isLoggedIn).toBe(false);
+    expect(useAuthStore.getState().token).toBeNull();
+    expect(useAuthStore.getState().username).toBeNull();
+  });
 });
