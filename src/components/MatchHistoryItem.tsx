@@ -101,7 +101,7 @@ const MatchHistoryItem: React.FC<MatchHistoryItemProps> = ({ match, puuid, onPla
         onClick={() => setShowDetails(!showDetails)}
       >
         {/* Main content area — stays stable in place when expanded */}
-        <div className="flex-grow min-w-0 grid grid-cols-1 md:grid-cols-[105px_minmax(0,1fr)_auto_minmax(0,1fr)] xl:grid-cols-[105px_minmax(0,1fr)_auto_minmax(0,1fr)_auto] 2xl:grid-cols-[118px_minmax(0,1fr)_auto_minmax(0,1fr)_auto_185px] gap-2.5 items-center px-3.5 py-3 text-sm">
+        <div className="flex-grow min-w-0 grid grid-cols-1 md:grid-cols-[105px_minmax(0,1fr)_auto_minmax(0,1fr)] xl:grid-cols-[105px_minmax(0,1fr)_auto_minmax(0,1fr)_auto] 2xl:grid-cols-[118px_minmax(0,1fr)_auto_minmax(0,1fr)_260px] gap-2.5 items-center px-3.5 py-3 text-sm">
 
           {/* Game Info */}
             <div className="flex justify-between items-center md:flex-col md:items-start md:justify-start pr-2 md:pr-0">
@@ -159,18 +159,18 @@ const MatchHistoryItem: React.FC<MatchHistoryItemProps> = ({ match, puuid, onPla
             </div>
 
           {/* Items */}
-            <div className="col-span-full xl:col-span-1 flex items-center justify-center md:justify-start xl:justify-center pt-1.5 xl:pt-0 border-t border-slate-200/60 dark:border-slate-800/60 xl:border-t-0">
+            <div className="col-span-full xl:col-span-1 2xl:col-span-4 flex items-center justify-center md:justify-start xl:justify-center 2xl:justify-start pt-1.5 xl:pt-0 2xl:pt-1.5 border-t border-slate-200/60 dark:border-slate-800/60 xl:border-t-0 2xl:border-t">
               <ItemList mainItems={mainItems} trinket={trinket} />
             </div>
 
           {/* 10-Player Telemetry Roster - Shown on 2XL desktop */}
-            <div className="hidden 2xl:grid grid-cols-2 gap-x-2 text-[11px] leading-tight border-l border-slate-200/80 dark:border-slate-800/80 pl-3">
+            <div className="hidden 2xl:grid 2xl:col-start-5 2xl:row-start-1 2xl:row-span-2 grid-cols-2 gap-x-2 text-[11px] leading-tight border-l border-slate-200/80 dark:border-slate-800/80 pl-3 self-center">
               {[blueTeam, redTeam].map((teamRoster, teamIdx) => (
                 <div key={teamIdx} className="space-y-1 min-w-0">
                   {teamRoster.map(p => (
                     <div
                       key={p.puuid}
-                      className="flex items-center space-x-1 min-w-0 cursor-pointer group/roster"
+                      className="flex items-start space-x-1 min-w-0 cursor-pointer group/roster"
                       onClick={(e) => {
                         e.stopPropagation();
                         if (p.riotIdGameName && p.riotIdTagline) {
@@ -183,11 +183,11 @@ const MatchHistoryItem: React.FC<MatchHistoryItemProps> = ({ match, puuid, onPla
                         src={`${CDN_URL}/img/champion/${getCorrectChampionName(p.championName)}.png`}
                         alt={p.championName}
                         loading="lazy"
-                        className="w-3.5 h-3.5 rounded-xs shrink-0 border border-slate-300/60 dark:border-slate-700"
+                        className="w-3.5 h-3.5 rounded-xs shrink-0 mt-0.5 border border-slate-300/60 dark:border-slate-700"
                       />
                       <span
                         className={cn(
-                          "truncate group-hover/roster:text-sky-600 dark:group-hover/roster:text-cyan-400 transition-colors",
+                          "min-w-0 break-words leading-tight group-hover/roster:text-sky-600 dark:group-hover/roster:text-cyan-400 transition-colors",
                           p.puuid === puuid
                             ? "font-extrabold text-slate-900 dark:text-white"
                             : "font-medium text-slate-600 dark:text-slate-400"

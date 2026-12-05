@@ -29,7 +29,7 @@ const RunesTab: React.FC<RunesTabProps> = ({ match, puuid, onPlayerClick }) => {
   // A reusable function to render the rune display for a single team.
   const renderTeamRunes = (team: ParticipantDto[]) => {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3">
         {team.map(player => {
           const perks = player.perks;
           const primaryStyle = perks?.styles?.[0];
@@ -45,11 +45,11 @@ const RunesTab: React.FC<RunesTabProps> = ({ match, puuid, onPlayerClick }) => {
               }`}
             >
               <div 
-                className="flex items-center space-x-2 mb-3 cursor-pointer group"
+                className="flex items-center space-x-2 mb-3 cursor-pointer group min-w-0"
                 onClick={() => onPlayerClick(player.riotIdGameName!, player.riotIdTagline!)}
               >
                 <img src={`${CDN_URL}/img/champion/${getCorrectChampionName(player.championName)}.png`} loading="lazy" alt={player.championName} className="w-8 h-8 aspect-square object-cover shrink-0 rounded-md border border-kraken-border" />
-                <span className="font-bold text-xs text-kraken-text truncate group-hover:text-kraken-purple-text" title={`${player.riotIdGameName}#${player.riotIdTagline}`}>{player.riotIdGameName}</span>
+                <span className="font-bold text-xs text-kraken-text min-w-0 break-words leading-snug group-hover:text-kraken-purple-text" title={`${player.riotIdGameName}#${player.riotIdTagline}`}>{player.riotIdGameName}</span>
               </div>
               {/* Mobile View: Single row of runes */}
               <div className="flex md:hidden justify-start items-center space-x-1.5">
