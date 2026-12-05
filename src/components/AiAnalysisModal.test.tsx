@@ -136,8 +136,9 @@ describe('AiAnalysisModal greeting top-anchor and substantive bottom-scroll', ()
       expect(
         screen.getByText('Focus on crashing wave 3 cleanly before river crab spawns.')
       ).toBeInTheDocument();
+      expect(scrollIntoViewSpy).toHaveBeenCalledTimes(2);
     });
-    expect(scrollIntoViewSpy).toHaveBeenCalledWith({ behavior: 'smooth' });
+    expect(scrollIntoViewSpy).toHaveBeenLastCalledWith({ behavior: 'smooth' });
 
     // Simulate scrolled chat container, then Clear Chat -> returns to greeting-only top-anchor
     scrollIntoViewSpy.mockClear();
