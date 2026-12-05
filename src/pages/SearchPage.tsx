@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useAuthStore, isSameStarredProfile, formatWelcomeName } from '../store/authStore';
 import { getSummonerByName, getMatches } from '../api/riot';
 import { useSearchParams, useParams, useNavigate } from 'react-router-dom';
@@ -633,24 +634,28 @@ const SearchPage: React.FC = () => {
         />
       )}
       <div className="relative max-w-[1440px] mx-auto px-4 md:px-6 py-8 flex flex-col items-center">
-        <Tooltip 
-          id="item-tooltip" 
-          place="top"
-          positionStrategy="fixed"
-          style={{
-            backgroundColor: '#14151a',
-            borderRadius: '8px',
-            padding: '8px 12px',
-            zIndex: 80,
-            maxWidth: 'min(320px, calc(100vw - 24px))',
-            whiteSpace: 'normal',
-          }}
-          border="1px solid rgba(104, 107, 130, 0.35)"
-          noArrow
-          offset={10}
-          render={({ content }) => <div dangerouslySetInnerHTML={{ __html: content ?? '' }} />}
-          opacity={1}
-        />
+        {typeof document !== 'undefined' &&
+          createPortal(
+            <Tooltip
+              id="item-tooltip"
+              place="top"
+              positionStrategy="fixed"
+              style={{
+                backgroundColor: '#14151a',
+                borderRadius: '8px',
+                padding: '8px 12px',
+                zIndex: 9999,
+                maxWidth: 'min(320px, calc(100vw - 24px))',
+                whiteSpace: 'normal',
+              }}
+              border="1px solid rgba(104, 107, 130, 0.35)"
+              noArrow
+              offset={12}
+              render={({ content }) => <div dangerouslySetInnerHTML={{ __html: content ?? '' }} />}
+              opacity={1}
+            />,
+            document.body
+          )}
         <div className={`text-center ${!summonerData && !loading ? 'mt-4 mb-6' : 'mb-5'}`}>
           <h1
             data-testid="search-page-heading"
