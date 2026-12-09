@@ -1010,7 +1010,7 @@ const SummonerInfo: React.FC<SummonerInfoProps> = ({
               handleContinueSummaryInCoach();
             }
           }}
-          className="mb-4 group cursor-pointer rounded-xl border border-[#5741d8]/40 bg-gradient-to-r from-[#7132f5]/12 via-[#14151a] to-[#14151a] p-4 shadow-[0_4px_24px_rgba(0,0,0,0.22)] hover:border-[#7132f5] transition-all"
+          className="mb-4 group cursor-pointer rounded-xl border border-[#5741d8]/30 dark:border-[#5741d8]/40 bg-gradient-to-r from-[#7132f5]/10 via-white to-white dark:from-[#7132f5]/12 dark:via-[#14151a] dark:to-[#14151a] p-4 shadow-[0_4px_24px_rgba(0,0,0,0.06)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.22)] hover:border-[#7132f5] transition-all"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
             <div className="flex items-center gap-2">
@@ -1029,7 +1029,7 @@ const SummonerInfo: React.FC<SummonerInfoProps> = ({
           </div>
 
           {loadingAiSummary && !aiSummaryText ? (
-            <div className="text-xs text-[#9497a9] animate-pulse py-1">
+            <div className="text-xs text-[#686b82] dark:text-[#9497a9] animate-pulse py-1">
               Generating your personalized AI Coach summary...
             </div>
           ) : (
